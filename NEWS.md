@@ -9,11 +9,11 @@ You can let error messages guide you -- indeed, this will often be necessary. Yo
 Most calls to `grim_map()` or `grim()` need three new arguments:
 
 ``` r
-# scrutiny 0.6.1
+## scrutiny 0.6.1
 grim_map(pigs1)
 grim(x = "5.19", n = 28)
 
-# scrutiny 1.0.0
+## scrutiny 1.0.0
 grim_map(pigs1, digits_x = 2, items_averaged = 1, data_type = "integer")
 grim(x = 5.19, n = 28, digits_x = 2, items_averaged = 1, data_type = "integer")
 ```
