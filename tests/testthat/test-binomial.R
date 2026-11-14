@@ -132,3 +132,21 @@ test_that("a definite result with `NA` `exp_incon` is left out, as documented", 
   data$consistency[1L] |> expect_false()
   data |> grim_binomial() |> getElement("parameter") |> expect_equal(2L, ignore_attr = TRUE)
 })
+
+
+test_that("`grim_binomial()` recomputes the probabilities under `digit_weights`", {
+  data <- pigs1 |> grim_map(digits_x = 2, items_averaged = 1, data_type = "integer", rounding = "up")
+  # Equal weights are the default:
+  data |> grim_binomial(digit_weights = rep(1, 10)) |> expect_equal(grim_binomial(data))
+  # Otherwise, the p-value is that of the reweighted probabilities, under the
+  # `rounding` of the `grim_map()` call:
+  weights <- c(3, 1, 1, 1, 1, 3, 1, 1, 1, 1)
+  reweighted <- data
+  reweighted$exp_incon <- grim_exp_incon(data$x, data$n, 2, 1, "integer", rounding = "up", digit_weights = weights)
+  data |> grim_binomial(digit_weights = weights) |> expect_equal(grim_binomial(reweighted))
+  identical(reweighted$exp_incon, data$exp_incon) |> expect_false()
+  data |> grim_binomial(digit_weights = 1:9) |> expect_error("10 non-negative numbers")
+  # Without the settings, the probabilities can't be recomputed:
+  attr(data, "scrutiny") <- NULL
+  data |> grim_binomial(digit_weights = weights) |> expect_error("lost the settings")
+})

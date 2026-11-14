@@ -237,3 +237,52 @@ test_that("a missing `x` or `n` gets the package's own error", {
   grim_exp_incon(n = 28, digits_x = 2, items_averaged = 1, data_type = "integer")  |> expect_error("Need to specify `x`")
   grim_exp_incon(x = 1.5, digits_x = 2, items_averaged = 1, data_type = "integer") |> expect_error("Need to specify `n`")
 })
+
+
+# Weighted by final digit, `grim_exp_incon()` must agree with testing every
+# value between two whole numbers and weighing the inconsistent ones.
+test_that("`digit_weights` matches `grim()` on every value", {
+  weights <- c(3, 0.5, 1, 2, 1, 3, 0, 1, 1, 0.5)
+  weights_scaled <- weights / sum(weights)
+  for (rounding in c("up_or_down", "up", "down", "even", "ceiling", "floor", "trunc", "anti_trunc", "up_from", "down_from", "up_from_or_down_from", "ceiling_or_floor")) {
+    for (digits in 1:2) {
+      for (n in c(1, 7, 20, 28, 40, 64, 99, 125, 333)) {
+        ending <- 0:(10^digits - 1)
+        consistent <- grim(3 + ending / 10^digits, n, digits, 1, "integer", rounding = rounding)
+        expected <- sum(weights_scaled[ending %% 10 + 1] * !consistent) / 10^(digits - 1)
+        3.5 |>
+          grim_exp_incon(n, digits, 1, "integer", rounding = rounding, digit_weights = weights) |>
+          expect_equal(expected, info = paste(rounding, digits, n))
+      }
+    }
+  }
+})
+
+
+test_that("equal `digit_weights` change nothing, and neither do whole numbers", {
+  n <- c(7, 28, 40, 64, 125, 1000)
+  for (x_meaning in c("mean", "percentage")) {
+    5.19 |>
+      grim_exp_incon(n, 2, rep(1:2, 3), "integer", x_meaning = x_meaning, digit_weights = rep(2, 10)) |>
+      expect_equal(grim_exp_incon(5.19, n, 2, rep(1:2, 3), "integer", x_meaning = x_meaning))
+  }
+  # No decimal digits to weigh:
+  5 |> grim_exp_incon(n, 0, 1, "integer", digit_weights = c(1, rep(0, 9))) |> expect_equal(grim_exp_incon(5, n, 0, 1, "integer"))
+  # Means that are multiples of 0.05 only end in 0 or 5:
+  83.29 |> grim_exp_incon(20, 2, 1, "integer", digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1)) |> expect_equal(1)
+  83.29 |> grim_exp_incon(20, 2, 1, "integer", digit_weights = c(1, 0, 0, 0, 0, 1, 0, 0, 0, 0)) |> expect_equal(0)
+  # Zero, `NA`, and continuous data stay as they are:
+  5.19 |> grim_exp_incon(c(500, NA), 2, 1, "integer", digit_weights = 1:10) |> expect_equal(c(0, NA))
+  5.19 |> grim_exp_incon(28, 2, 1, "continuous", digit_weights = 1:10)      |> expect_equal(0)
+})
+
+
+test_that("`digit_weights` are checked", {
+  5.19 |> grim_exp_incon(28, 2, 1, "integer", digit_weights = 1:9)            |> expect_error("10 non-negative numbers")
+  5.19 |> grim_exp_incon(28, 2, 1, "integer", digit_weights = c(-1, 1:9))     |> expect_error("10 non-negative numbers")
+  5.19 |> grim_exp_incon(28, 2, 1, "integer", digit_weights = rep(0, 10))     |> expect_error("not all zero")
+  5.19 |> grim_exp_incon(28, 2, 1, "integer", digit_weights = c(NA, 1:9))     |> expect_error("10 non-negative numbers")
+  5.19 |> grim_exp_incon(28, 2, 1, "integer", digit_weights = as.character(1:10)) |> expect_error("10 non-negative numbers")
+  # An exact count would need products beyond 2^53:
+  5.19 |> grim_exp_incon(28, 15, 1, "integer", digit_weights = 1:10) |> expect_error("smaller numbers for an exact result")
+})
