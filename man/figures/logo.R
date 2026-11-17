@@ -39,6 +39,15 @@ pig <- off_sky > 3 &
   !(x > 3400 & y > 3950)
 outline <- pig & off_sky > 30
 
+# The drawing's sky has faint specks near the pig. Only the 3 pixels around the
+# outline are kept, so that no speck shows on a cloud.
+near_outline <- array(outline * 1, c(dim(outline), 1)) |>
+  magick::image_read() |>
+  magick::image_morphology("Dilate", "Disk:3") |>
+  magick::image_data("gray") |>
+  as.integer()
+pig <- pig & near_outline[,, 1] > 0
+
 cols <- range(x[pig])
 rows <- range(y[pig])
 cutout <- rgba[rows[1]:rows[2], cols[1]:cols[2], ] / 255
@@ -129,7 +138,7 @@ svg <- c(
   '<g clip-path="url(#hex)">',
   sprintf('<rect width="520" height="600" fill="%s"/>', sky),
   cloud_svg(340, 512),
-  cloud_svg(-41, 503),
+  cloud_svg(-32.3, 508),
   pig_svg,
   "</g>",
   sprintf(
