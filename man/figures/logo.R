@@ -1,18 +1,18 @@
 # This script draws man/figures/logo.png from the drawing in
-# man/figures/logo-full-size.png; run from the package root. It gives the logo
-# the hex of strait, unsum, roundwork, and the other packages around scrutiny:
-# the same size, border width, and rounded corners.
+# man/figures/logo-full-size-old-design.png; run from the package root. It gives
+# the logo the hex of strait, unsum, roundwork, and the other packages around
+# scrutiny: the same size, border width, and rounded corners.
 #
 # The pig is cut out of the drawing and set into the new hex, a little larger
 # and centered so that it stays clear of the wider border. The clouds are
-# redrawn rather than cut out: the wider border would hide most of the left
-# one, and both needed new places.
+# redrawn rather than cut out: the wider border would hide most of the left one,
+# and both needed new places.
 
 sky <- "#1e5a8e"
 border <- "#8b0000"
 cloud <- "#f5f1ec"
 
-drawing <- magick::image_read("man/figures/logo-full-size.png")
+drawing <- magick::image_read("man/figures/logo-full-size-old-design.png")
 rgba <- as.integer(magick::image_data(drawing, "rgba"))
 
 x <- col(rgba[,, 1])
