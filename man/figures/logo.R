@@ -5,7 +5,8 @@
 #
 # The pig is cut out of the drawing and set into the new hex, a little larger
 # and centered so that it stays clear of the wider border. The clouds are
-# redrawn, because the drawing's clouds disappear behind its own border.
+# redrawn rather than cut out: the wider border would hide most of the left
+# one, and both needed new places.
 
 sky <- "#1e5a8e"
 border <- "#8b0000"
@@ -13,6 +14,7 @@ cloud <- "#f5f1ec"
 
 drawing <- magick::image_read("man/figures/logo-full-size.png")
 rgba <- as.integer(magick::image_data(drawing, "rgba"))
+
 x <- col(rgba[,, 1])
 y <- row(rgba[,, 1])
 cx <- ncol(x) / 2
@@ -21,7 +23,11 @@ cy <- nrow(x) / 2
 # How far a point is from the center of a hex, in units of the apothem's
 # direction: the hex is every point at most its apothem away.
 hex_dist <- function(x, y) {
-  pmax(abs(x), abs(x / 2 + sqrt(3) / 2 * y), abs(-x / 2 + sqrt(3) / 2 * y))
+  pmax(
+    abs(x),
+    abs(x / 2 + sqrt(3) / 2 * y),
+    abs(-x / 2 + sqrt(3) / 2 * y)
+  )
 }
 
 # The pig is everything that is not sky, inside the drawing's border and away
@@ -29,14 +35,19 @@ hex_dist <- function(x, y) {
 # to it, so its edges blend into the sky as before; its outline for the fit
 # below is the pixels that visibly differ.
 off_sky <- sqrt(
-  (rgba[,, 1] - 30)^2 + (rgba[,, 2] - 90)^2 + (rgba[,, 3] - 142)^2
+  (rgba[,, 1] - 30)^2 +
+    (rgba[,, 2] - 90)^2 +
+    (rgba[,, 3] - 142)^2
 )
-pig <- off_sky > 3 &
+
+pig <-
+  off_sky > 3 &
   rgba[,, 4] > 0 &
   hex_dist(x - cx, y - cy) < cx - 150 &
   !(x < 1100 & y > 4250) &
   !(x < 700 & y > 4100) &
   !(x > 3400 & y > 3950)
+
 outline <- pig & off_sky > 30
 
 # The drawing's sky has faint specks near the pig. Only the 3 pixels around the
@@ -46,6 +57,7 @@ near_outline <- array(outline * 1, c(dim(outline), 1)) |>
   magick::image_morphology("Dilate", "Disk:3") |>
   magick::image_data("gray") |>
   as.integer()
+
 pig <- pig & near_outline[,, 1] > 0
 
 cols <- range(x[pig])
@@ -75,7 +87,10 @@ top <- 300 - lift - scale * center[2]
 # The hex's apothem is 251.1; the border takes 8 of that, and a 10-unit margin
 # keeps the pig off it.
 stopifnot(
-  max(hex_dist(left + scale * ox - 260, top + scale * oy - 300)) <=
+  max(hex_dist(
+    left + scale * ox - 260,
+    top + scale * oy - 300
+  )) <=
     251.1 - 8 - 10
 )
 
@@ -102,10 +117,12 @@ cloud_svg <- function(x, y, size = 1, flip = FALSE) {
     y = -c(18, 32, 38, 20),
     r = c(18, 24, 30, 20)
   )
+
   body <- pts(
     c(bumps$x[1], bumps$x, bumps$x[4]),
     c(0, bumps$y, 0)
   )
+
   sprintf(
     paste(
       '<g transform="translate(%g,%g) scale(%g,%g)" fill="%s">',
@@ -124,6 +141,12 @@ cloud_svg <- function(x, y, size = 1, flip = FALSE) {
   )
 }
 
+# The left cloud's largest bump is `along` the way down the lower left edge,
+# from its left corner (0) to the bottom one (1). That bump is 86 units from the
+# cloud's left end; at that bump, the base lies 37.2 units below the edge.
+along <- 0.5
+left_cloud <- cloud_svg(8.9 + along * 251.2 - 86, 445 + along * 145 + 37.2)
+
 hexs <- pts(
   c(260, 511.1, 511.1, 260, 8.9, 8.9),
   c(10, 155, 445, 590, 445, 155)
@@ -138,7 +161,7 @@ svg <- c(
   '<g clip-path="url(#hex)">',
   sprintf('<rect width="520" height="600" fill="%s"/>', sky),
   cloud_svg(340, 512),
-  cloud_svg(48.5, 554.7),
+  left_cloud,
   pig_svg,
   "</g>",
   sprintf(

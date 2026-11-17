@@ -39,3 +39,4 @@ R\.Rproj$
 ^tests/testthat/_problems$
 ^tests/testthat/testthat-problems\.rds$
 ^man/figures/logo-full-size\.png$
+^man/figures/logo\.R$
