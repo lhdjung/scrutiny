@@ -47,14 +47,18 @@ png_path <- tempfile(fileext = ".png")
 magick::image_write(magick::image_read(cutout), png_path)
 href <- paste0("data:image/png;base64,", base64enc::base64encode(png_path))
 
-# The pig's center is the point that the outline is least far from in the hex
-# sense, so it can grow evenly toward every edge. It is drawn zoom times as
-# large as in the drawing and lifted to leave room for the clouds.
+# The pig is centered across the hex. Up and down, its center is the height
+# that the outline is least far from in the hex sense, so it can grow evenly
+# toward the edges. It is drawn zoom times as large as in the drawing and
+# lifted to leave room for the clouds.
 ox <- x[outline]
 oy <- y[outline]
-center <- optim(c(cx, cy), \(p) max(hex_dist(ox - p[1], oy - p[2])))$par
-zoom <- 1.12
-lift <- 15
+center <- c(
+  mean(range(ox)),
+  optimize(\(p) max(hex_dist(ox - mean(range(ox)), oy - p)), range(oy))$minimum
+)
+zoom <- 1.1
+lift <- 5
 scale <- zoom * 520 / ncol(x)
 left <- 260 - scale * center[1]
 top <- 300 - lift - scale * center[2]
@@ -75,26 +79,35 @@ pig_svg <- sprintf(
   scale * (rows[2] - rows[1] + 1)
 )
 
+pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
+
 # A cloud as in the drawing: four bumps on a flat base, the largest third from
 # the left. (x, y) is the left end of the base, or with flip = TRUE, which
 # mirrors the cloud, the right end.
 cloud_svg <- function(x, y, size = 1, flip = FALSE) {
-  # the end bumps rest on the base, which runs between their centers
+  # The end bumps rest on the base. A polygon fills everything below the line
+  # through the bumps' centers, so the valleys between bumps are closed by the
+  # bumps' own round sides.
   bumps <- data.frame(
-    x = c(14, 42, 88, 120),
-    y = -c(14, 29, 38, 22),
-    r = c(14, 16, 30, 22)
+    x = c(18, 46, 86, 120),
+    y = -c(18, 32, 38, 20),
+    r = c(18, 24, 30, 20)
+  )
+  body <- pts(
+    c(bumps$x[1], bumps$x, bumps$x[4]),
+    c(0, bumps$y, 0)
   )
   sprintf(
     paste(
       '<g transform="translate(%g,%g) scale(%g,%g)" fill="%s">',
-      '<rect x="14" y="-28" width="106" height="28"/>%s</g>'
+      '<polygon points="%s"/>%s</g>'
     ),
     x,
     y,
     if (flip) -size else size,
     size,
     cloud,
+    body,
     paste(
       sprintf('<circle cx="%g" cy="%g" r="%g"/>', bumps$x, bumps$y, bumps$r),
       collapse = ""
@@ -102,7 +115,6 @@ cloud_svg <- function(x, y, size = 1, flip = FALSE) {
   )
 }
 
-pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 hexs <- pts(
   c(260, 511.1, 511.1, 260, 8.9, 8.9),
   c(10, 155, 445, 590, 445, 155)
@@ -116,7 +128,7 @@ svg <- c(
   sprintf('<clipPath id="hex"><polygon points="%s"/></clipPath>', hexs),
   '<g clip-path="url(#hex)">',
   sprintf('<rect width="520" height="600" fill="%s"/>', sky),
-  cloud_svg(335, 505),
+  cloud_svg(340, 512),
   cloud_svg(262, 532, size = 0.85, flip = TRUE),
   pig_svg,
   "</g>",
