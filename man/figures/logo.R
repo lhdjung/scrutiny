@@ -129,7 +129,7 @@ svg <- c(
   '<g clip-path="url(#hex)">',
   sprintf('<rect width="520" height="600" fill="%s"/>', sky),
   cloud_svg(340, 512),
-  cloud_svg(262, 532, size = 0.85, flip = TRUE),
+  cloud_svg(-41, 503),
   pig_svg,
   "</g>",
   sprintf(
