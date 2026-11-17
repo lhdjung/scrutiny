@@ -175,7 +175,8 @@ svg <- c(
   "</svg>"
 )
 
-# Write logo to disk
+# Write logo to disk. It is as wide as pkgdown::build_favicons() reliably
+# accepts: from 2600 pixels (1.5 MB) on, its web service often fails.
 svg_path <- tempfile(fileext = ".svg")
 writeLines(svg, svg_path)
-rsvg::rsvg_png(svg_path, "man/figures/logo.png", width = 1040)
+rsvg::rsvg_png(svg_path, "man/figures/logo.png", width = 2500)
