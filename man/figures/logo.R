@@ -147,6 +147,15 @@ cloud_svg <- function(x, y, size = 1, flip = FALSE) {
 along <- 0.5
 left_cloud <- cloud_svg(8.9 + along * 251.2 - 86, 445 + along * 145 + 37.2)
 
+# The right cloud's largest bump is `along_right` the way down the upper right
+# edge, from its top corner (0) to the right one (1), and its base lies 45 units
+# below the edge there, so the edge hides the bumps' tops.
+along_right <- 0.65
+right_cloud <- cloud_svg(
+  260 + along_right * 251.1 - 86,
+  10 + along_right * 145 + 45
+)
+
 hexs <- pts(
   c(260, 511.1, 511.1, 260, 8.9, 8.9),
   c(10, 155, 445, 590, 445, 155)
@@ -160,7 +169,7 @@ svg <- c(
   sprintf('<clipPath id="hex"><polygon points="%s"/></clipPath>', hexs),
   '<g clip-path="url(#hex)">',
   sprintf('<rect width="520" height="600" fill="%s"/>', sky),
-  cloud_svg(340, 512),
+  right_cloud,
   left_cloud,
   pig_svg,
   "</g>",
@@ -175,8 +184,9 @@ svg <- c(
   "</svg>"
 )
 
-# Write logo to disk. It is as wide as pkgdown::build_favicons() reliably
-# accepts: from 2600 pixels (1.5 MB) on, its web service often fails.
+# Write logo to disk: logo.png at the size of usethis::use_logo(), which ships
+# with the package, and logo-large.png for print, which .Rbuildignore keeps out
 svg_path <- tempfile(fileext = ".svg")
 writeLines(svg, svg_path)
-rsvg::rsvg_png(svg_path, "man/figures/logo.png", width = 2500)
+rsvg::rsvg_png(svg_path, "man/figures/logo.png", width = 240)
+rsvg::rsvg_png(svg_path, "man/figures/logo-large.png", width = 1040)
