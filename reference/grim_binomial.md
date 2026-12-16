@@ -14,7 +14,8 @@ been tested extensively; use it with care.
 grim_binomial(
   data,
   alternative = c("greater", "less", "two.sided"),
-  alpha = 0.05
+  alpha = 0.05,
+  digit_weights = NULL
 )
 ```
 
@@ -41,6 +42,13 @@ grim_binomial(
   around `estimate` has a confidence level of `1 - alpha`. Default is
   `0.05`.
 
+- digit_weights:
+
+  Numeric (length 10) or `NULL`, the default. Relative probabilities of
+  the final decimal digits 0 to 9 under the null hypothesis, as in
+  [`grim_exp_incon()`](https://lhdjung.github.io/scrutiny/reference/grim-stats.md).
+  By default, they are equally likely.
+
 ## Value
 
 Tibble with the columns `estimate` (observed consistency rate),
@@ -64,6 +72,16 @@ Value sets with `data_type = "continuous"` have an `exp_incon` of 0, so
 they count as certain successes: they leave the p-value unchanged but
 raise `estimate` and the interval. Filter them out first to compare only
 the others.
+
+With `digit_weights`, the null hypothesis is that the final digits
+follow these weights instead, and the other decimal digits are random.
+Each probability is then recomputed by
+[`grim_exp_incon()`](https://lhdjung.github.io/scrutiny/reference/grim-stats.md)
+from the columns of `data` and the settings of the
+[`grim_map()`](https://lhdjung.github.io/scrutiny/reference/grim_map.md)
+call, such as `rounding`, so the `exp_incon` column is not used. Trying
+several weights shows whether a result depends on digit preferences,
+such as heaping on 0 and 5.
 
 The two-sided p-value is twice the smaller one-sided one, capped at 1.
 
@@ -89,5 +107,15 @@ pigs1 |>
 #>   estimate statistic p.value parameter conf.low conf.high conf.level method     
 #>      <dbl>     <int>   <dbl>     <int>    <dbl>     <dbl>      <dbl> <chr>      
 #> 1    0.333         4   0.453        12    0.123         1       0.95 Poisson bi…
+#> # ℹ 1 more variable: alternative <chr>
+
+# If made-up means ended in 0 or 5 three times as often as in other digits:
+pigs1 |>
+  grim_map(digits_x = 2, items_averaged = 1, data_type = "integer") |>
+  grim_binomial(digit_weights = c(3, 1, 1, 1, 1, 3, 1, 1, 1, 1))
+#> # A tibble: 1 × 9
+#>   estimate statistic p.value parameter conf.low conf.high conf.level method     
+#>      <dbl>     <int>   <dbl>     <int>    <dbl>     <dbl>      <dbl> <chr>      
+#> 1    0.333         4   0.420        12    0.123         1       0.95 Poisson bi…
 #> # ℹ 1 more variable: alternative <chr>
 ```

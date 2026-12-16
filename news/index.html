@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scrutiny</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,9 +50,14 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/lhdjung/scrutiny/blob/v1.0.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/lhdjung/scrutiny/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="scrutiny-development-version">scrutiny (development version)<a class="anchor" aria-label="anchor" href="#scrutiny-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/grim-stats.html">grim_exp_incon()</a></code> and <code><a href="../reference/grim_binomial.html">grim_binomial()</a></code> have a new <code>digit_weights</code> argument. By default, they assume that every decimal digit of a made-up value is equally likely. People who make up numbers tend to prefer some final digits, such as 0 and 5, so <code>digit_weights</code> gives the final digits 0 to 9 relative weights instead: <code>grim_exp_incon(x = 83.29, n = 20, digits_x = 2, items_averaged = 1, data_type = "integer", digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1))</code> is <code>1</code>, since the possible means are multiples of 0.05. The result is exact, counted with whole numbers like the default. <code><a href="../reference/grim_binomial.html">grim_binomial()</a></code> recomputes its probabilities with the settings of the <code><a href="../reference/grim_map.html">grim_map()</a></code> call, so trying several weights shows whether a result depends on digit preferences.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="scrutiny-100">scrutiny 1.0.0<a class="anchor" aria-label="anchor" href="#scrutiny-100"></a></h2><p class="text-muted">CRAN release: 2026-11-10</p>
 <p>scrutiny 1.0.0 is a major release with many bugfixes and new features, but also many breaking changes. If you have used GRIM, GRIMMER, or DEBIT before, you will need to adjust your code.</p>
@@ -61,11 +66,11 @@
 <h3 id="key-changes-1-0-0">Key changes<a class="anchor" aria-label="anchor" href="#key-changes-1-0-0"></a></h3>
 <p>Most calls to <code><a href="../reference/grim_map.html">grim_map()</a></code> or <code><a href="../reference/grim.html">grim()</a></code> need three new arguments:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># scrutiny 0.6.1</span></span>
+<code class="sourceCode R"><span><span class="co">## scrutiny 0.6.1</span></span>
 <span><span class="fu"><a href="../reference/grim_map.html">grim_map</a></span><span class="op">(</span><span class="va">pigs1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/grim.html">grim</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"5.19"</span>, n <span class="op">=</span> <span class="fl">28</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># scrutiny 1.0.0</span></span>
+<span><span class="co">## scrutiny 1.0.0</span></span>
 <span><span class="fu"><a href="../reference/grim_map.html">grim_map</a></span><span class="op">(</span><span class="va">pigs1</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span>, data_type <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/grim.html">grim</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">5.19</span>, n <span class="op">=</span> <span class="fl">28</span>, digits_x <span class="op">=</span> <span class="fl">2</span>, items_averaged <span class="op">=</span> <span class="fl">1</span>, data_type <span class="op">=</span> <span class="st">"integer"</span><span class="op">)</span></span></code></pre></div>
 <ul><li>

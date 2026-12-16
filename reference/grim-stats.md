@@ -28,6 +28,7 @@ grim_exp_incon(
   x_meaning = c("mean", "percentage"),
   rounding = "up_or_down",
   threshold = 5,
+  digit_weights = NULL,
   percent = deprecated()
 )
 
@@ -92,6 +93,13 @@ grim_total(
   [`grim_map()`](https://lhdjung.github.io/scrutiny/reference/grim_map.md)
   passes its own on.
 
+- digit_weights:
+
+  Numeric (length 10) or `NULL`, the default. Only in
+  `grim_exp_incon()`. Relative probabilities of the final decimal digits
+  0 to 9 in a random value, for when these are not equally likely. See
+  *Final digits*.
+
 - percent:
 
   **\[deprecated\]** Replaced by `x_meaning`: use
@@ -118,6 +126,25 @@ hold.
 a common length by the tidyverse rules: an argument has length 1 or the
 length of the longest.
 
+## Final digits
+
+By default, `grim_exp_incon()` assumes that every decimal digit of a
+random value is equally likely. People who make up numbers tend to
+prefer some final digits, such as 0 and 5, and avoid others, so this can
+over- or underestimate how often a made-up value would be inconsistent.
+`digit_weights` gives the final digit a distribution of its own:
+`digit_weights[1]` is the weight of 0, `digit_weights[10]` that of 9.
+The weights are relative, so `c(2, rep(1, 9))` makes 0 twice as likely
+as each other digit. All other digits stay uniform. With a `digits_x` of
+0 for a mean, there are no decimal digits to weigh, and the weights have
+no effect.
+
+The result is exact: for each final digit, the number of inconsistent
+values is counted with whole numbers, as for the default. This requires
+`n * items_averaged` and `10^digits_x` (`10^(digits_x + 2)` for
+percentages) to be far below 2^53, about 9e15, and is an error
+otherwise.
+
 ## References
 
 Brown, N. J. L., & Heathers, J. A. J. (2017). The GRIM Test: A Simple
@@ -128,7 +155,9 @@ Psychology. *Social Psychological and Personality Science*, 8(4),
 ## See also
 
 [`grim()`](https://lhdjung.github.io/scrutiny/reference/grim.md) and
-[`grim_map()`](https://lhdjung.github.io/scrutiny/reference/grim_map.md).
+[`grim_map()`](https://lhdjung.github.io/scrutiny/reference/grim_map.md);
+[`grim_binomial()`](https://lhdjung.github.io/scrutiny/reference/grim_binomial.md),
+which also takes `digit_weights`.
 
 ## Examples
 
@@ -168,6 +197,18 @@ grim_total(
   data_type = "integer"
 )
 #> [1] 0
+
+# The possible means are multiples of 0.05 here, so values that never end
+# in 0 or 5 are always inconsistent:
+grim_exp_incon(
+  x = 83.29,
+  n = 20,
+  digits_x = 2,
+  items_averaged = 1,
+  data_type = "integer",
+  digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1)
+)
+#> [1] 1
 
 # ...but most would be if `x` were a percentage:
 grim_exp_incon(

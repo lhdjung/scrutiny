@@ -1,5 +1,24 @@
 # Changelog
 
+## scrutiny (development version)
+
+- [`grim_exp_incon()`](https://lhdjung.github.io/scrutiny/reference/grim-stats.md)
+  and
+  [`grim_binomial()`](https://lhdjung.github.io/scrutiny/reference/grim_binomial.md)
+  have a new `digit_weights` argument. By default, they assume that
+  every decimal digit of a made-up value is equally likely. People who
+  make up numbers tend to prefer some final digits, such as 0 and 5, so
+  `digit_weights` gives the final digits 0 to 9 relative weights
+  instead:
+  `grim_exp_incon(x = 83.29, n = 20, digits_x = 2, items_averaged = 1, data_type = "integer", digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1))`
+  is `1`, since the possible means are multiples of 0.05. The result is
+  exact, counted with whole numbers like the default.
+  [`grim_binomial()`](https://lhdjung.github.io/scrutiny/reference/grim_binomial.md)
+  recomputes its probabilities with the settings of the
+  [`grim_map()`](https://lhdjung.github.io/scrutiny/reference/grim_map.md)
+  call, so trying several weights shows whether a result depends on
+  digit preferences.
+
 ## scrutiny 1.0.0
 
 CRAN release: 2026-11-10
@@ -21,11 +40,11 @@ three new arguments:
 
 ``` r
 
-# scrutiny 0.6.1
+## scrutiny 0.6.1
 grim_map(pigs1)
 grim(x = "5.19", n = 28)
 
-# scrutiny 1.0.0
+## scrutiny 1.0.0
 grim_map(pigs1, digits_x = 2, items_averaged = 1, data_type = "integer")
 grim(x = 5.19, n = 28, digits_x = 2, items_averaged = 1, data_type = "integer")
 ```
