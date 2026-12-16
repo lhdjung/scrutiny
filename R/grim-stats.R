@@ -31,10 +31,31 @@
 #' @param rounding,threshold As in [`grim()`]. The count depends on the
 #'   method; `"even"` counts a tie on either bound as consistent, as [`grim()`]
 #'   does. [`grim_map()`] passes its own on.
+#' @param digit_weights Numeric (length 10) or `NULL`, the default. Only in
+#'   `grim_exp_incon()`. Relative probabilities of the final decimal digits 0
+#'   to 9 in a random value, for when these are not equally likely. See
+#'   *Final digits*.
+#'
+#' @section Final digits: By default, `grim_exp_incon()` assumes that every
+#'   decimal digit of a random value is equally likely. People who make up
+#'   numbers tend to prefer some final digits, such as 0 and 5, and avoid
+#'   others, so this can over- or underestimate how often a made-up value would
+#'   be inconsistent. `digit_weights` gives the final digit a distribution of
+#'   its own: `digit_weights[1]` is the weight of 0, `digit_weights[10]` that of
+#'   9. The weights are relative, so `c(2, rep(1, 9))` makes 0 twice as likely
+#'   as each other digit. All other digits stay uniform. With a `digits_x` of 0
+#'   for a mean, there are no decimal digits to weigh, and the weights have no
+#'   effect.
+#'
+#'   The result is exact: for each final digit, the number of inconsistent
+#'   values is counted with whole numbers, as for the default. This requires
+#'   `n * items_averaged` and `10^digits_x` (`10^(digits_x + 2)` for
+#'   percentages) to be far below 2^53, about 9e15, and is an error otherwise.
 #'
 #' @inheritParams grim
 #'
-#' @seealso [`grim()`] and [`grim_map()`].
+#' @seealso [`grim()`] and [`grim_map()`]; [`grim_binomial()`], which also
+#'   takes `digit_weights`.
 #'
 #' @return Double. For integer data, `grim_exp_incon()` and `grim_total()`
 #'   return `NA` if `x` is missing or infinite, if `digits_x` is missing, or if
@@ -88,6 +109,17 @@
 #'   data_type = "integer"
 #' )
 #'
+#' # The possible means are multiples of 0.05 here, so values that never end
+#' # in 0 or 5 are always inconsistent:
+#' grim_exp_incon(
+#'   x = 83.29,
+#'   n = 20,
+#'   digits_x = 2,
+#'   items_averaged = 1,
+#'   data_type = "integer",
+#'   digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1)
+#' )
+#'
 #' # ...but most would be if `x` were a percentage:
 #' grim_exp_incon(
 #'   x = 5.14,
@@ -117,6 +149,7 @@ grim_exp_incon <- function(
   x_meaning = c("mean", "percentage"),
   rounding = "up_or_down",
   threshold = 5,
+  digit_weights = NULL,
   percent = deprecated()
 ) {
   if (lifecycle::is_present(percent)) {
@@ -151,7 +184,127 @@ grim_exp_incon <- function(
   }
 
   # No inconsistent value is none of any number, even of an unknown one:
-  dplyr::if_else(out %in% 0, 0, out / 10^digits_x)
+  exp_incon <- dplyr::if_else(out %in% 0, 0, out / 10^digits_x)
+
+  if (is.null(digit_weights)) {
+    return(exp_incon)
+  }
+  digit_weights <- check_digit_weights(digit_weights)
+
+  # `grim_total()` checked and recycled these, but returned only the counts.
+  # A rate of 0 or `NA` doesn't depend on the weights, and neither does a
+  # whole number, which has no decimal digits:
+  length_out <- length(exp_incon)
+  n_means <-
+    rep_len(round_whole(n), length_out) *
+    rep_len(round_whole(items_averaged), length_out)
+  digits_x <- rep_len(digits_x, length_out)
+  weigh <- which(exp_incon > 0 & digits_x > 0)
+
+  for (i in weigh) {
+    consistent <- grim_consistent_by_digit(
+      n_means[[i]],
+      digits_x[[i]],
+      rounding,
+      threshold
+    )
+    # Each final digit ends `10^(digits_x - 1)` of the `10^digits_x` values:
+    exp_incon[[i]] <- sum(
+      digit_weights * (1 - consistent / 10^(digits_x[[i]] - 1))
+    )
+  }
+
+  exp_incon
+}
+
+
+# The number of GRIM-consistent values among the `10^digits` values between two
+# whole numbers, separately for each final digit 0 to 9. `n_means` is `n *
+# items_averaged`, and `digits` is at least 1. The sum of the ten counts is
+# `10^digits - grim_total(...)`.
+#
+# As in `grim_total()`, measure distances in steps of `1 / (n_means * 10^digits)`.
+# The value `j / 10^digits` is consistent if some possible mean `s / n_means`
+# lies in its rounding interval, i.e., if some whole number `t = s * 10^digits -
+# j * n_means` lies in the interval of offsets, `[lower, upper] * n_means /
+# denom` (with the ends included as the rounding method says). Every such `t` is
+# congruent to `-j * n_means` modulo `10^digits`.
+#
+# Fix the final digit `r`, so that `j = r + 10 * k`. As `k` runs through its
+# `10^(digits - 1)` values, `-j * n_means` modulo `10^digits` takes each value
+# congruent to `-r * n_means` modulo `g = gcd(10 * n_means, 10^digits)` equally
+# often, namely `g / 10` times. Such a value is consistent if the interval holds
+# a `t` congruent to it. The whole numbers in the interval that are congruent to
+# `-r * n_means` modulo `g` form a sequence with step `g`, and they fall on
+# distinct values modulo `10^digits` unless there are more than `10^digits / g`
+# of them. Hence the count for `r` is `g / 10` times the smaller of the two.
+#
+# This was checked against `grim()` on every value for all rounding methods,
+# 1 to 3 decimal places, and many `n`.
+grim_consistent_by_digit <- function(n_means, digits, rounding, threshold) {
+  n_values <- 10^digits
+  bounds <- rethrow_in_export(
+    roundwork::bound_numerators(1, 0L, rounding, threshold, symmetric = FALSE)
+  )
+  denom <- bounds$denom
+
+  # Every product below stays a whole number below 2^53, so it is exact:
+  if (10 * n_means * denom >= 2^53 || n_values * denom >= 2^53) {
+    abort_in_export(
+      "`digit_weights` needs smaller numbers for an exact result.",
+      "x" = "`n * items_averaged` is {n_means} and `digits_x` is \
+      {digits} (including the 2 added for percentages).",
+      "i" = "Both `10 * n * items_averaged` and `10^digits_x` must be well \
+      below 2^53, about 9e15."
+    )
+  }
+
+  offset_lower <- (bounds$lower - denom) * n_means
+  offset_upper <- (bounds$upper - denom) * n_means
+  divisor <- gcd(10 * n_means, n_values)
+  step <- divisor * denom
+
+  vapply(
+    0:9,
+    function(r) {
+      residue <- (-r * n_means) %% divisor
+      lower <- offset_lower - residue * denom
+      upper <- offset_upper - residue * denom
+      first <- if (bounds$incl_lower) {
+        ceiling(lower / step)
+      } else {
+        floor(lower / step) + 1
+      }
+      last <- if (bounds$incl_upper) {
+        floor(upper / step)
+      } else {
+        ceiling(upper / step) - 1
+      }
+      divisor / 10 * min(n_values / divisor, max(last - first + 1, 0))
+    },
+    numeric(1)
+  )
+}
+
+
+# Weights of the final digits 0 to 9, scaled to sum to 1:
+check_digit_weights <- function(digit_weights) {
+  check_not_factor(digit_weights, "digit_weights")
+  if (
+    !is.numeric(digit_weights) ||
+      length(digit_weights) != 10L ||
+      anyNA(digit_weights) ||
+      any(!is.finite(digit_weights)) ||
+      any(digit_weights < 0) ||
+      sum(digit_weights) <= 0
+  ) {
+    abort_in_export(
+      "`digit_weights` must be 10 non-negative numbers, not all zero.",
+      "x" = "It is {wrap_in_quotes_or_backticks(digit_weights)}.",
+      "i" = "They are the weights of the final digits 0 to 9, in this order."
+    )
+  }
+  digit_weights / sum(digit_weights)
 }
 
 

@@ -38,3 +38,6 @@ R\.Rproj$
 ^jarl\.toml$
 ^tests/testthat/_problems$
 ^tests/testthat/testthat-problems\.rds$
+^man/figures/logo-full-size-old-design\.png$
+^man/figures/logo\.R$
+^man/figures/logo-large\.png$

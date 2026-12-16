@@ -15,6 +15,7 @@ grim_exp_incon(
   x_meaning = c("mean", "percentage"),
   rounding = "up_or_down",
   threshold = 5,
+  digit_weights = NULL,
   percent = deprecated()
 )
 
@@ -53,6 +54,11 @@ adds 2 to the decimal count, as in \code{\link[=grim]{grim()}}.}
 method; \code{"even"} counts a tie on either bound as consistent, as \code{\link[=grim]{grim()}}
 does. \code{\link[=grim_map]{grim_map()}} passes its own on.}
 
+\item{digit_weights}{Numeric (length 10) or \code{NULL}, the default. Only in
+\code{grim_exp_incon()}. Relative probabilities of the final decimal digits 0
+to 9 in a random value, for when these are not equally likely. See
+\emph{Final digits}.}
+
 \item{percent}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Replaced by \code{x_meaning}:
 use \code{x_meaning = "percentage"} instead of \code{percent = TRUE}.}
 }
@@ -86,6 +92,24 @@ See \code{vignette("grim-in-depth")}, section \emph{GRIM statistics}.
 recycled to a common length by the tidyverse rules: an argument has
 length 1 or the length of the longest.
 }
+\section{Final digits}{
+ By default, \code{grim_exp_incon()} assumes that every
+decimal digit of a random value is equally likely. People who make up
+numbers tend to prefer some final digits, such as 0 and 5, and avoid
+others, so this can over- or underestimate how often a made-up value would
+be inconsistent. \code{digit_weights} gives the final digit a distribution of
+its own: \code{digit_weights[1]} is the weight of 0, \code{digit_weights[10]} that of
+9. The weights are relative, so \code{c(2, rep(1, 9))} makes 0 twice as likely
+as each other digit. All other digits stay uniform. With a \code{digits_x} of 0
+for a mean, there are no decimal digits to weigh, and the weights have no
+effect.
+
+The result is exact: for each final digit, the number of inconsistent
+values is counted with whole numbers, as for the default. This requires
+\code{n * items_averaged} and \code{10^digits_x} (\code{10^(digits_x + 2)} for
+percentages) to be far below 2^53, about 9e15, and is an error otherwise.
+}
+
 \examples{
 # Many value sets are inconsistent here:
 grim_exp_incon(
@@ -119,6 +143,17 @@ grim_total(
   data_type = "integer"
 )
 
+# The possible means are multiples of 0.05 here, so values that never end
+# in 0 or 5 are always inconsistent:
+grim_exp_incon(
+  x = 83.29,
+  n = 20,
+  digits_x = 2,
+  items_averaged = 1,
+  data_type = "integer",
+  digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1)
+)
+
 # ...but most would be if `x` were a percentage:
 grim_exp_incon(
   x = 5.14,
@@ -144,5 +179,6 @@ Psychology. \emph{Social Psychological and Personality Science}, 8(4), 363–369
 https://journals.sagepub.com/doi/10.1177/1948550616673876
 }
 \seealso{
-\code{\link[=grim]{grim()}} and \code{\link[=grim_map]{grim_map()}}.
+\code{\link[=grim]{grim()}} and \code{\link[=grim_map]{grim_map()}}; \code{\link[=grim_binomial]{grim_binomial()}}, which also
+takes \code{digit_weights}.
 }

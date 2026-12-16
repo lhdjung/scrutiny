@@ -15,6 +15,10 @@
 #' @param alpha Numeric (length 1). Significance level of the test. The
 #'   interval around `estimate` has a confidence level of `1 - alpha`. Default
 #'   is `0.05`.
+#' @param digit_weights Numeric (length 10) or `NULL`, the default. Relative
+#'   probabilities of the final decimal digits 0 to 9 under the null
+#'   hypothesis, as in [`grim_exp_incon()`]. By default, they are equally
+#'   likely.
 #'
 #' @details Under the null hypothesis, the decimal digits of each mean are
 #'   random, so its probability of consistency is `1 - exp_incon`, with
@@ -26,6 +30,13 @@
 #'   "continuous"` have an `exp_incon` of 0, so they count as certain successes:
 #'   they leave the p-value unchanged but raise `estimate` and the interval.
 #'   Filter them out first to compare only the others.
+#'
+#'   With `digit_weights`, the null hypothesis is that the final digits follow
+#'   these weights instead, and the other decimal digits are random. Each
+#'   probability is then recomputed by [`grim_exp_incon()`] from the columns of
+#'   `data` and the settings of the [`grim_map()`] call, such as `rounding`, so
+#'   the `exp_incon` column is not used. Trying several weights shows whether a
+#'   result depends on digit preferences, such as heaping on 0 and 5.
 #'
 #'   The two-sided p-value is twice the smaller one-sided one, capped at 1.
 #'
@@ -51,11 +62,17 @@
 #' pigs1 |>
 #'   grim_map(digits_x = 2, items_averaged = 1, data_type = "integer") |>
 #'   grim_binomial()
+#'
+#' # If made-up means ended in 0 or 5 three times as often as in other digits:
+#' pigs1 |>
+#'   grim_map(digits_x = 2, items_averaged = 1, data_type = "integer") |>
+#'   grim_binomial(digit_weights = c(3, 1, 1, 1, 1, 3, 1, 1, 1, 1))
 
 grim_binomial <- function(
   data,
   alternative = c("greater", "less", "two.sided"),
-  alpha = 0.05
+  alpha = 0.05,
+  digit_weights = NULL
 ) {
   alternative <- rlang::arg_match(alternative)
 
@@ -69,6 +86,39 @@ grim_binomial <- function(
 
   check_alpha(alpha)
   conf_level <- 1 - alpha
+
+  # The probabilities under the weights, with the settings `grim_map()` used:
+  if (!is.null(digit_weights)) {
+    check_cols_needed(
+      data,
+      c("x", "n", "digits_x", "items_averaged", "data_type"),
+      "i" = "`grim_map()` output has them."
+    )
+    # Defaults in place of lost settings could silently test under the wrong
+    # rounding, so this is an error, as in `explain_map()`:
+    args <- scrutiny_args(data)
+    if (is.null(args)) {
+      abort_in_export(
+        "`data` has lost the settings of the `grim_map()` call.",
+        "x" = "`digit_weights` needs them, such as `rounding`, to recompute \
+        the probabilities.",
+        "i" = "Some dplyr verbs, such as `summarise()`, drop them. Call \
+        `grim_binomial()` on the output of `grim_map()` directly, or after \
+        verbs like `filter()`, `slice()`, and `arrange()`."
+      )
+    }
+    data$exp_incon <- grim_exp_incon(
+      x = data$x,
+      n = data$n,
+      digits_x = data$digits_x,
+      items_averaged = data$items_averaged,
+      data_type = data$data_type,
+      x_meaning = args$x_meaning,
+      rounding = args$rounding,
+      threshold = args$threshold,
+      digit_weights = digit_weights
+    )
+  }
 
   # An undecidable value set has neither a verdict nor a probability, so it is
   # left out on both sides; an `NA` probability would make the p-value `NA`:

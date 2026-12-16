@@ -7,7 +7,8 @@
 grim_binomial(
   data,
   alternative = c("greater", "less", "two.sided"),
-  alpha = 0.05
+  alpha = 0.05,
+  digit_weights = NULL
 )
 }
 \arguments{
@@ -21,6 +22,11 @@ hypothetical value sets, not reported ones.}
 \item{alpha}{Numeric (length 1). Significance level of the test. The
 interval around \code{estimate} has a confidence level of \code{1 - alpha}. Default
 is \code{0.05}.}
+
+\item{digit_weights}{Numeric (length 10) or \code{NULL}, the default. Relative
+probabilities of the final decimal digits 0 to 9 under the null
+hypothesis, as in \code{\link[=grim_exp_incon]{grim_exp_incon()}}. By default, they are equally
+likely.}
 }
 \value{
 Tibble with the columns \code{estimate} (observed consistency rate),
@@ -47,6 +53,13 @@ definite result (see \code{\link[=grim_exp_incon]{grim_exp_incon()}}). Value set
 they leave the p-value unchanged but raise \code{estimate} and the interval.
 Filter them out first to compare only the others.
 
+With \code{digit_weights}, the null hypothesis is that the final digits follow
+these weights instead, and the other decimal digits are random. Each
+probability is then recomputed by \code{\link[=grim_exp_incon]{grim_exp_incon()}} from the columns of
+\code{data} and the settings of the \code{\link[=grim_map]{grim_map()}} call, such as \code{rounding}, so
+the \code{exp_incon} column is not used. Trying several weights shows whether a
+result depends on digit preferences, such as heaping on 0 and 5.
+
 The two-sided p-value is twice the smaller one-sided one, capped at 1.
 
 Correct value sets are always consistent, so a collection of them should
@@ -64,4 +77,9 @@ for their average. Compare it to the mean of \code{1 - exp_incon}.
 pigs1 |>
   grim_map(digits_x = 2, items_averaged = 1, data_type = "integer") |>
   grim_binomial()
+
+# If made-up means ended in 0 or 5 three times as often as in other digits:
+pigs1 |>
+  grim_map(digits_x = 2, items_averaged = 1, data_type = "integer") |>
+  grim_binomial(digit_weights = c(3, 1, 1, 1, 1, 3, 1, 1, 1, 1))
 }
