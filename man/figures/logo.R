@@ -1,7 +1,7 @@
 # This script draws man/figures/logo.png from the drawing in
 # man/figures/logo-full-size-old-design.png; run from the package root. It gives
 # the logo the hex of strait, unsum, roundwork, and the other packages around
-# scrutiny: the same size, border width, and rounded corners.
+# scrutiny: the same size and border width.
 #
 # The pig is cut out of the drawing and set into the new hex, a little larger
 # and centered so that it stays clear of the wider border. The clouds are
@@ -78,20 +78,20 @@ center <- c(
   mean(range(ox)),
   optimize(\(p) max(hex_dist(ox - mean(range(ox)), oy - p)), range(oy))$minimum
 )
-zoom <- 1.1
+zoom <- 1.09
 lift <- 5
 scale <- zoom * 520 / ncol(x)
 left <- 260 - scale * center[1]
 top <- 300 - lift - scale * center[2]
 
-# The hex's apothem is 251.1; the border takes 8 of that, and a 10-unit margin
+# The hex's apothem is 260; the border takes 21 of that, and a 10-unit margin
 # keeps the pig off it.
 stopifnot(
   max(hex_dist(
     left + scale * ox - 260,
     top + scale * oy - 300
   )) <=
-    251.1 - 8 - 10
+    260 - 21 - 10
 )
 
 pig_svg <- sprintf(
@@ -143,22 +143,22 @@ cloud_svg <- function(x, y, size = 1, flip = FALSE) {
 
 # The left cloud's largest bump is `along` the way down the lower left edge,
 # from its left corner (0) to the bottom one (1). That bump is 86 units from the
-# cloud's left end; at that bump, the base lies 37.2 units below the edge.
+# cloud's left end; at that bump, the base lies 22.2 units below the edge.
 along <- 0.5
-left_cloud <- cloud_svg(8.9 + along * 251.2 - 86, 445 + along * 145 + 37.2)
+left_cloud <- cloud_svg(along * 260 - 86, 450 + along * 150 + 22.2)
 
 # The right cloud's largest bump is `along_right` the way down the upper right
-# edge, from its top corner (0) to the right one (1), and its base lies 45 units
-# below the edge there, so the edge hides the bumps' tops.
+# edge, from its top corner (0) to the right one (1), and its base lies 60 units
+# below the edge there, so the border hides the bumps' tops.
 along_right <- 0.65
 right_cloud <- cloud_svg(
-  260 + along_right * 251.1 - 86,
-  10 + along_right * 145 + 45
+  260 + along_right * 260 - 86,
+  along_right * 150 + 60
 )
 
 hexs <- pts(
-  c(260, 511.1, 511.1, 260, 8.9, 8.9),
-  c(10, 155, 445, 590, 445, 155)
+  c(260, 520, 520, 260, 0, 0),
+  c(0, 150, 450, 600, 450, 150)
 )
 
 svg <- c(
@@ -172,15 +172,12 @@ svg <- c(
   right_cloud,
   left_cloud,
   pig_svg,
-  "</g>",
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hexs,
     border
   ),
+  "</g>",
   "</svg>"
 )
 
