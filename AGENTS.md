@@ -172,7 +172,7 @@ dots keep `percent = deprecated()` to call `stop_percent()`, and
 
 ## The `digits_*` argument pattern
 
-Since v0.6, `x` and `sd` are stored as **numeric** (not character
+Since 1.0.0, `x` and `sd` are stored as **numeric** (not character
 strings). The number of decimal places therefore cannot be inferred from
 the value itself and must be supplied explicitly.
 
@@ -361,7 +361,7 @@ top of them (`*_map_seq()`, `*_map_total_n()`) attach the `digits_x`
 column. `grim_plot_grid()` reads decimal places from that column instead of
 guessing via `decimal_places(data$x)`, which is unreliable for numeric
 `x`: trailing zeros are lost, so `5.00` reads back as 0 decimal places,
-not 2 (see gotcha 6 below). Guessing from `x` is only a fallback for
+not 2 (see gotcha 9 below). Guessing from `x` is only a fallback for
 data with no `digits_x` column, e.g. a hand-built tibble.
 
 `grim_plot_grid()` errors by default if the decimal counts still differ
@@ -777,6 +777,20 @@ under immediate focus.
      `audit_seq()` and `audit_total_n()` say `NA` for it. `add_up_to_map()`
      records `cols_variadic`, the columns its summands selected.
 
+17.  **`data <- as_tibble_input(data)` is the first statement in every
+     manufactured mapper body** — in all three factories, ahead of
+     `absorb_key_args()` and of anything else that reads column names.
+     It admits any data frame and returns a tibble, keeping character
+     row names as a `rowname` column (integer ones, as left by `data[rows, ]`,
+     are dropped, and a `rowname` column next to row names is an error);
+     anything else is an error. Keep it
+     first. A non-data-frame has no column names to speak of, so a
+     key-column check running ahead of it reports missing columns and
+     blames the user's data for the wrong object — worst of all for an
+     undefined `data`, which R resolves to `utils::data()`. Until the
+     1.0.0 design review, a `data.frame` was rejected with a conversion
+     hint, which hit tables from `read.csv()` on the first call.
+
 18.  **A test that cannot be decided says `NA`, and all three agree on
      what those cases are.** `is_decidable_n_items()` (`R/utils.R`) is the
      single condition — stated twice, in `&&` form for the single values
@@ -867,30 +881,6 @@ under immediate focus.
      and no raster. Both are warnings naming the count; if *nothing* is
      left, that is an error.
 
-17.  **`data <- as_tibble_input(data)` is the first statement in every
-     manufactured mapper body** — in all three factories, ahead of
-     `absorb_key_args()` and of anything else that reads column names.
-     It admits any data frame and returns a tibble, keeping character
-     row names as a `rowname` column (integer ones, as left by `data[rows, ]`,
-     are dropped, and a `rowname` column next to row names is an error);
-     anything else is an error. Keep it
-     first. A non-data-frame has no column names to speak of, so a
-     key-column check running ahead of it reports missing columns and
-     blames the user's data for the wrong object — worst of all for an
-     undefined `data`, which R resolves to `utils::data()`. Until the
-     1.0.0 design review, a `data.frame` was rejected with a conversion
-     hint, which hit tables from `read.csv()` on the first call.
-
-22.  **`audit()` reaches every tier.** Sequence and total-n output carries
-     the basic mapper's class too, after its own tier classes, so the
-     methods `audit.scrutiny_map_seq()` and `audit.scrutiny_map_total_n()`
-     (`R/audit.R`) are what keep `audit()` from summarizing dispersed rows
-     as reported cases. Study-level GRIM statistics, `grim_binomial()` and
-     `grim_plot_rates()`, reject those tiers through
-     `check_grim_map_basic()` for the same reason. Any new function that
-     reads mapper output as a set of *reported* value sets needs the same
-     guard.
-
 20.  **`grim()`, `grimmer()`, and `debit()` write out their own
      signatures.** They used to be `Vectorize(grim_scalar)` and the like,
      which copies *every* formal of the wrapped function — including
@@ -961,6 +951,16 @@ under immediate focus.
      return `NA` for it rather than letting it reach `sum_range()`, whose
      infinitely wide range read as GRIM-consistent. DEBIT needs no such
      branch: its input checks already confine `x` and `sd` to `[0, 1]`.
+
+22.  **`audit()` reaches every tier.** Sequence and total-n output carries
+     the basic mapper's class too, after its own tier classes, so the
+     methods `audit.scrutiny_map_seq()` and `audit.scrutiny_map_total_n()`
+     (`R/audit.R`) are what keep `audit()` from summarizing dispersed rows
+     as reported cases. Study-level GRIM statistics, `grim_binomial()` and
+     `grim_plot_rates()`, reject those tiers through
+     `check_grim_map_basic()` for the same reason. Any new function that
+     reads mapper output as a set of *reported* value sets needs the same
+     guard.
 
 23.  **GRIMMER and DEBIT have no 2^53 limit of their own.** A double holds
      whole numbers exactly only below 2^53, and a value set on a rounding

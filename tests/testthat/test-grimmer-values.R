@@ -87,8 +87,8 @@ test_that("`grimmer_values()` has a pair exactly where `grimmer()` is `TRUE`", {
 
 
 test_that("the Guéguen (2012) value sets have the pairs found by brute force", {
-  # From `special-scripts/grimmest.md`: 7 pairs for 5.3 (0.7) and 4 for
-  # 5.9 (0.5), 15 combinations for 5.1 (0.6) and 5.6 (0.5), `n = 30` each:
+  # 7 pairs for 5.3 (0.7) and 4 for 5.9 (0.5), 15 combinations for 5.1 (0.6)
+  # and 5.6 (0.5), `n = 30` each:
   values <- function(x, sd) {
     x |> grimmer_values(sd, 30, digits_x = 1, digits_sd = 1, items_averaged = 1, data_type = "integer") |> nrow()
   }

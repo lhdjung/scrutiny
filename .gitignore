@@ -2,6 +2,7 @@
 inst/doc
 docs
 .Rhistory
+.Rapp.history
 .Rdata
 .httr-oauth
 .DS_Store
