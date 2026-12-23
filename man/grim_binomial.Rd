@@ -31,7 +31,7 @@ likely.}
 \value{
 Tibble with the columns \code{estimate} (observed consistency rate),
 \code{statistic} (number of consistent cases), \code{p.value}, \code{parameter} (number of
-cases), \code{conf.low}, \code{conf.high}, \code{conf.level} (\code{1 - alpha}), \code{method}, and
+cases tested), \code{conf.low}, \code{conf.high}, \code{conf.level} (\code{1 - alpha}), \code{method}, and
 \code{alternative}.
 }
 \description{
@@ -49,13 +49,15 @@ random, so its probability of consistency is \code{1 - exp_incon}, with
 sets, the test uses the Poisson binomial distribution rather than averaging
 the probabilities. Value sets whose \code{consistency} or \code{exp_incon} is \code{NA}
 are left out; \code{exp_incon} can be \code{NA} even where the value set has a
-definite result (see \code{\link[=grim_exp_incon]{grim_exp_incon()}}).
+definite result (see \code{\link[=grim_exp_incon]{grim_exp_incon()}}). Uninformative value sets, whose
+\code{exp_incon} is 0, are left out as well: GRIM can't find them inconsistent,
+so they say nothing about the digits, but would raise \code{estimate}.
 
 With \code{digit_weights}, the null hypothesis is that the final digits follow
 these weights instead, and the other decimal digits are random. Each
 probability is then recomputed by \code{\link[=grim_exp_incon]{grim_exp_incon()}} from the columns of
-\code{data} and the settings of the \code{\link[=grim_map]{grim_map()}} call, such as \code{rounding}, so
-the \code{exp_incon} column is not used. Trying several weights shows whether a
+\code{data} and the settings of the \code{\link[=grim_map]{grim_map()}} call, such as \code{rounding}. The
+\code{exp_incon} column then only tells which value sets are uninformative. Trying several weights shows whether a
 result depends on digit preferences, such as heaping on 0 and 5.
 
 The two-sided p-value is twice the smaller one-sided one, capped at 1.
@@ -69,7 +71,8 @@ The confidence interval is the exact Clopper-Pearson interval for the
 consistency rate, as in \code{\link[stats:binom.test]{stats::binom.test()}}, with the same
 \code{alternative} as the test.
 It treats the value sets as sharing one probability, so it is an interval
-for their average. Compare it to the mean of \code{1 - exp_incon}.
+for their average. Compare it to the mean of \code{1 - exp_incon} over the same
+value sets.
 }
 \examples{
 pigs1 |>

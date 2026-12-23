@@ -26,13 +26,15 @@
 #'   sets, the test uses the Poisson binomial distribution rather than averaging
 #'   the probabilities. Value sets whose `consistency` or `exp_incon` is `NA`
 #'   are left out; `exp_incon` can be `NA` even where the value set has a
-#'   definite result (see [`grim_exp_incon()`]).
+#'   definite result (see [`grim_exp_incon()`]). Uninformative value sets, whose
+#'   `exp_incon` is 0, are left out as well: GRIM can't find them inconsistent,
+#'   so they say nothing about the digits, but would raise `estimate`.
 #'
 #'   With `digit_weights`, the null hypothesis is that the final digits follow
 #'   these weights instead, and the other decimal digits are random. Each
 #'   probability is then recomputed by [`grim_exp_incon()`] from the columns of
-#'   `data` and the settings of the [`grim_map()`] call, such as `rounding`, so
-#'   the `exp_incon` column is not used. Trying several weights shows whether a
+#'   `data` and the settings of the [`grim_map()`] call, such as `rounding`. The
+#'   `exp_incon` column then only tells which value sets are uninformative. Trying several weights shows whether a
 #'   result depends on digit preferences, such as heaping on 0 and 5.
 #'
 #'   The two-sided p-value is twice the smaller one-sided one, capped at 1.
@@ -46,11 +48,12 @@
 #'   consistency rate, as in [`stats::binom.test()`], with the same
 #'   `alternative` as the test.
 #'   It treats the value sets as sharing one probability, so it is an interval
-#'   for their average. Compare it to the mean of `1 - exp_incon`.
+#'   for their average. Compare it to the mean of `1 - exp_incon` over the same
+#'   value sets.
 #'
 #' @returns Tibble with the columns `estimate` (observed consistency rate),
 #'   `statistic` (number of consistent cases), `p.value`, `parameter` (number of
-#'   cases), `conf.low`, `conf.high`, `conf.level` (`1 - alpha`), `method`, and
+#'   cases tested), `conf.low`, `conf.high`, `conf.level` (`1 - alpha`), `method`, and
 #'   `alternative`.
 #'
 #' @export
@@ -83,6 +86,12 @@ grim_binomial <- function(
 
   check_alpha(alpha)
   conf_level <- 1 - alpha
+
+  # An uninformative value set can't be inconsistent, whatever its decimal digits
+  # are. This is read before `digit_weights` changes the probabilities: a value
+  # set that can't be inconsistent under the weights alone, but is, is strong
+  # evidence against these weights, so it must stay in:
+  informative <- data$exp_incon > 0
 
   # The probabilities under the weights, with the settings `grim_map()` used:
   if (!is.null(digit_weights)) {
@@ -118,8 +127,12 @@ grim_binomial <- function(
   }
 
   # An undecidable value set has neither a verdict nor a probability, so it is
-  # left out on both sides; an `NA` probability would make the p-value `NA`:
-  data <- data[!is.na(data$consistency) & !is.na(data$exp_incon), ]
+  # left out on both sides; an `NA` probability would make the p-value `NA`.
+  # An uninformative one is a certain success, which would leave the p-value
+  # unchanged but raise the estimate and its interval:
+  data <- data[
+    which(informative & !is.na(data$consistency) & !is.na(data$exp_incon)),
+  ]
 
   n_consistent <- sum(data$consistency)
   n_cases <- nrow(data)
@@ -127,8 +140,9 @@ grim_binomial <- function(
   if (n_cases == 0L) {
     abort_in_export(
       "No value sets to test.",
-      "x" = "`data` has no rows with a GRIM result and an `exp_incon` value.",
-      "i" = "Rows whose `consistency` or `exp_incon` is `NA` are left out."
+      "x" = "`data` has no rows with a GRIM result and a positive `exp_incon`.",
+      "i" = "Rows whose `consistency` or `exp_incon` is `NA` are left out, and \
+      so are uninformative ones, whose `exp_incon` is 0."
     )
   }
 
@@ -169,7 +183,8 @@ grim_binomial <- function(
 #'
 #' @param p0 Numeric. Null probability of GRIM consistency per value set, i.e.,
 #'   `1 - grim_exp_incon(...)`. Either one value per value set, or a single
-#'   value shared by all, in which case `k` is required.
+#'   value shared by all, in which case `k` is required. Leave out uninformative
+#'   value sets, whose null probability is 1, as [`grim_binomial()`] does.
 #' @param p1 Numeric (length 1). Probability of consistency under the
 #'   alternative, shared by all value sets.
 #' @param k Numeric (length 1). Number of value sets. Required if `p0` has

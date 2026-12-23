@@ -995,3 +995,10 @@ under immediate focus.
      the input with an error instead of adding more machinery. GRIM's own limit on
      `x * n * 10^(digits_x + 1)` (`check_sum_range_exact()`, also used by
      `percentage_of()`) comes from `roundwork::sum_range()` and remains.
+
+24.  **A value set with an `exp_incon` of 0 is called "uninformative".** GRIM
+     can't find it inconsistent, whatever the mean is. The rates in `audit()`
+     on `grim_map()` output, `grim_plot_rates()`, and `grim_binomial()` are all
+     taken over the rows with `exp_incon > 0`, so that they agree; a new
+     statistic belongs on the same rows. GRIMMER and DEBIT have no such
+     criterion, so their `emp_incon` is taken over all rows with a result.

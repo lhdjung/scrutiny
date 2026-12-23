@@ -79,13 +79,15 @@
 #'   returns a tibble with one row and these columns:
 #'
 #' 1. `all_cases`: total number of value sets.
-#' 2. `testable_cases`: number of value sets with a positive `exp_incon`.
+#' 2. `testable_cases`: number of value sets with a positive `exp_incon`. If it
+#'    is 0, the value set is uninformative: GRIM can't find it inconsistent,
+#'    usually because `n` is too large.
 #' 3. `incon_cases`: number of GRIM-inconsistent value sets.
-#' 4. `emp_incon`: proportion of GRIM-inconsistent value sets among those with
-#'    a result, i.e., whose `consistency` is not `NA`.
-#' 5. `exp_incon`: mean probability of GRIM inconsistency.
-#' 6. `ratio`: ratio of `emp_incon` to `exp_incon`, both computed over the
-#'    value sets with a result and an `exp_incon`.
+#' 4. `emp_incon`: proportion of GRIM-inconsistent value sets among the
+#'    testable ones, or `NA` if there are none.
+#' 5. `exp_incon`: mean probability of GRIM inconsistency among the testable
+#'    value sets, or `NA` if there are none.
+#' 6. `ratio`: ratio of `emp_incon` to `exp_incon`.
 #'
 #' @include audit.R grim.R grim-stats.R function-map.R restore-zeros.R
 #'

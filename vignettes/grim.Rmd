@@ -163,10 +163,10 @@ flying_pigs1 |>
   audit()
 ```
 
-- `all_cases`, `testable_cases`: the number of value sets, and of those with a positive `exp_incon`.
-- `incon_cases`, `emp_incon`: the number of inconsistent value sets, and their proportion among those with a test result, i.e., without those whose `consistency` is `NA`.
-- `exp_incon`: the mean probability of GRIM inconsistency.
-- `ratio`: the ratio of `emp_incon` to `exp_incon`, computed over the cases with a test result.
+- `all_cases`, `testable_cases`: the number of value sets, and of those with a positive `exp_incon`. The others are uninformative: GRIM can't find them inconsistent, usually because `n` is too large. A mean with two decimal places is always consistent from $n = 100$ on.
+- `incon_cases`, `emp_incon`: the number of inconsistent value sets, and their proportion among the testable ones.
+- `exp_incon`: the mean probability of GRIM inconsistency among the testable value sets.
+- `ratio`: the ratio of `emp_incon` to `exp_incon`.
 
 If the value sets come from several studies or tables, `.by` summarizes each one separately:
 

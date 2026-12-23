@@ -18,9 +18,9 @@
 #'   that identifies the study of each value set.
 #'
 #' @details The expected rate of a study is the mean of the `exp_incon`
-#'   column, from [`grim_exp_incon()`]. Value sets whose `exp_incon` is zero
-#'   or missing are left out because GRIM cannot test them; if none remain,
-#'   that is an error. Value sets without a study are left out with a warning.
+#'   column, from [`grim_exp_incon()`]. Uninformative value sets, whose
+#'   `exp_incon` is 0, are left out because GRIM can't find them inconsistent,
+#'   and so are those where it is missing; if none remain, that is an error. Value sets without a study are left out with a warning.
 #'
 #'   Point area is the number of GRIM-testable value sets. Color shows the ratio
 #'   of the observed rate to the expected one: 0 means no inconsistencies, 1 as

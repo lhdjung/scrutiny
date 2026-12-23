@@ -134,6 +134,23 @@ test_that("a definite result with `NA` `exp_incon` is left out, as documented", 
 })
 
 
+test_that("`grim_binomial()` leaves uninformative value sets out", {
+  data <- tibble::tibble(x = c(5.19, 5.18, 4.31, 3.27), n = c(28, 28, 400, 650)) |> grim_map(digits_x = 2, items_averaged = 1, data_type = "integer")
+  weights <- c(3, 1, 1, 1, 1, 3, 1, 1, 1, 1)
+  for (alternative in c("greater", "less", "two.sided")) {
+    data |> grim_binomial(alternative = alternative)                          |> expect_equal(grim_binomial(data[1:2, ], alternative = alternative))
+    data |> grim_binomial(alternative = alternative, digit_weights = weights) |> expect_equal(grim_binomial(data[1:2, ], alternative = alternative, digit_weights = weights))
+  }
+  data[3:4, ] |> grim_binomial() |> expect_error("uninformative")
+  # Means of 20 whole numbers only end in 0 or 5. If all made-up means did, none
+  # would be inconsistent, but this one is, so it must stay in:
+  one <- tibble::tibble(x = 83.29, n = 20) |> grim_map(digits_x = 2, items_averaged = 1, data_type = "integer")
+  out <- one |> grim_binomial(alternative = "less", digit_weights = c(1, 0, 0, 0, 0, 1, 0, 0, 0, 0))
+  out$parameter |> expect_equal(1L)
+  out$p.value   |> expect_equal(0)
+})
+
+
 test_that("`grim_binomial()` recomputes the probabilities under `digit_weights`", {
   data <- pigs1 |> grim_map(digits_x = 2, items_averaged = 1, data_type = "integer", rounding = "up")
   # Equal weights are the default:

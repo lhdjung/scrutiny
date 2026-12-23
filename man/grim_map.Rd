@@ -117,13 +117,15 @@ With \code{x_meaning = "percentage"}, \code{rec_sum} is \code{x / 100} times \co
 returns a tibble with one row and these columns:
 \enumerate{
 \item \code{all_cases}: total number of value sets.
-\item \code{testable_cases}: number of value sets with a positive \code{exp_incon}.
+\item \code{testable_cases}: number of value sets with a positive \code{exp_incon}. If it
+is 0, the value set is uninformative: GRIM can't find it inconsistent,
+usually because \code{n} is too large.
 \item \code{incon_cases}: number of GRIM-inconsistent value sets.
-\item \code{emp_incon}: proportion of GRIM-inconsistent value sets among those with
-a result, i.e., whose \code{consistency} is not \code{NA}.
-\item \code{exp_incon}: mean probability of GRIM inconsistency.
-\item \code{ratio}: ratio of \code{emp_incon} to \code{exp_incon}, both computed over the
-value sets with a result and an \code{exp_incon}.
+\item \code{emp_incon}: proportion of GRIM-inconsistent value sets among the
+testable ones, or \code{NA} if there are none.
+\item \code{exp_incon}: mean probability of GRIM inconsistency among the testable
+value sets, or \code{NA} if there are none.
+\item \code{ratio}: ratio of \code{emp_incon} to \code{exp_incon}.
 }
 }
 

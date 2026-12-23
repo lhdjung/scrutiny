@@ -15,7 +15,8 @@ grim_binomial_power(
 \arguments{
 \item{p0}{Numeric. Null probability of GRIM consistency per value set, i.e.,
 \code{1 - grim_exp_incon(...)}. Either one value per value set, or a single
-value shared by all, in which case \code{k} is required.}
+value shared by all, in which case \code{k} is required. Leave out uninformative
+value sets, whose null probability is 1, as \code{\link[=grim_binomial]{grim_binomial()}} does.}
 
 \item{p1}{Numeric (length 1). Probability of consistency under the
 alternative, shared by all value sets.}

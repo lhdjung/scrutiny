@@ -55,8 +55,12 @@ write_doc_audit <- function(sample_output, name_test) {
     testable_cases = "number of value sets with a positive `exp_incon`.",
     incon_cases = glue::glue("number of {name_test}-inconsistent value sets."),
     emp_incon = glue::glue(
-      "proportion of {name_test}-inconsistent value sets among those with a \\
-      result, i.e., whose `consistency` is not `NA`."
+      "proportion of {name_test}-inconsistent value sets among ",
+      if ("testable_cases" %in% output_name) {
+        "the testable ones, or `NA` if there are none."
+      } else {
+        "those with a result, i.e., whose `consistency` is not `NA`."
+      }
     )
   )
   output_text <- output_text_known[output_name]
