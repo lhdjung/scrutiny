@@ -4,8 +4,6 @@
 # that check to work.
 
 test_that("explanations agree with the tests (sweep)", {
-  # Every data type takes its turn, each one on every third row:
-  data_types <- c("integer", "continuous", NA)
   grid <- tidyr::expand_grid(
     x = c(0.05, 0.36, 0.5, 1.7, 3, 5.19, 5.23),
     sd = c(0, 0.11, 0.21, 0.49, 1.3, 2.55),
@@ -23,14 +21,13 @@ test_that("explanations agree with the tests (sweep)", {
       rounding = row$rounding
     )
     args_sd <- c(args, list(sd = row$sd, digits_sd = row$digits))
-    data_type <- data_types[(i - 1L) %% 3L + 1L]
-    args_grim <- c(args, list(items_averaged = 1, data_type = data_type))
-    args_grimmer <- c(args_sd, list(items_averaged = 1, data_type = data_type))
+    args_grim <- c(args, list(items_averaged = 1, data_type = "integer"))
+    args_grimmer <- c(args_sd, list(items_averaged = 1, data_type = "integer"))
 
     args_grim    |> do.call(what = grim_explain)    |> getElement("consistency") |> expect_identical(do.call(grim, args_grim))
     args_grimmer |> do.call(what = grimmer_explain) |> getElement("consistency") |> expect_identical(do.call(grimmer, args_grimmer))
     if (row$x <= 1 && row$sd <= 1) {
-      args_debit <- c(args_sd, list(data_type = data_type))
+      args_debit <- c(args_sd, list(data_type = "integer"))
       args_debit |> do.call(what = debit_explain) |> getElement("consistency") |> expect_identical(do.call(debit, args_debit))
     }
   }
@@ -100,33 +97,18 @@ test_that("explanations print as expected", {
   })
 })
 
-test_that("explanations say what the data type does", {
+test_that("explanations say if the data type is missing", {
   expect_snapshot({
-    grim_explain(x = 5.19, n = 28, digits_x = 2, items_averaged = 1, data_type = "continuous")
     grim_explain(x = 5.19, n = 28, digits_x = 2, items_averaged = 1, data_type = NA)
-    grim_explain(x = 5.19, n = 32, digits_x = 2, items_averaged = 1, data_type = NA)
-    grimmer_explain(x = 5.23, sd = 2.55, n = 35, digits_x = 2, digits_sd = 2, items_averaged = 1, data_type = "continuous")
+    debit_explain(x = 0.35, sd = 0.49, n = 20, digits_x = 2, digits_sd = 2, data_type = NA)
   })
+  5.23 |> grimmer_explain(2.55, 31, 2, 2, 1, NA) |> _$consistency |> expect_equal(NA)
 })
 
-test_that("explanations of continuous data follow the verdict", {
-  single <- grimmer_explain(5, 1, 1, 0, 0, 1, "continuous", sd_meaning = "sd_pop")
-  single$consistency |> expect_false()
-  single$paragraphs  |> expect_match("a single value has an SD of 0")
-  single <- grimmer_explain(5, 1, 1, 0, 0, 1, NA, sd_meaning = "sd_pop")
-  single$consistency |> expect_false()
-  single$paragraphs  |> utils::tail(1L) |> expect_match("inconsistent either way")
-  negative <- grimmer_explain(5, -1, 20, 0, 0, 1, "continuous")
-  negative$consistency |> expect_false()
-  negative$paragraphs  |> expect_match("no data set has a negative SD")
-  1 |> debit_explain(0.5, 1, 1, 1, "continuous", sd_meaning = "sd_pop") |> _$consistency |> expect_false()
-  # Sizes that only the test for integers refuses:
-  52           |> grimmer_explain(0.627, 3e6, 0, 3, 1, "continuous", sd_meaning = "se") |> _$consistency |> expect_true()
-  -54669.38462 |> grim_explain(3e6, 5, 1, "continuous", rounding = "down")             |> _$consistency |> expect_true()
-  # The same for both data types, so the type doesn't come up:
-  undecidable <- grim_explain(5.2, 0, 1, 1, NA)
-  undecidable$consistency |> expect_equal(NA)
-  undecidable$paragraphs  |> expect_equal("The test needs n to be a positive integer, but it is 0.")
+test_that("explanations refuse continuous data", {
+  5.19 |> grim_explain(28, 2, 1, "continuous")             |> expect_error("`grim_explain()` only applies to whole numbers", fixed = TRUE)
+  5.23 |> grimmer_explain(2.55, 35, 2, 2, 1, "continuous") |> expect_error("`grimmer_explain()` only applies to whole numbers", fixed = TRUE)
+  0.35 |> debit_explain(0.49, 20, 2, 2, "continuous")      |> expect_error("`debit_explain()` only applies to binary data", fixed = TRUE)
 })
 
 test_that("`data_type` must be a single value", {
@@ -425,31 +407,7 @@ test_that("explanations say which rounding they assume, once", {
 })
 
 test_that("explanations of percentages say so", {
-  71 |> grim_explain(43, 0, 1, "continuous", x_meaning = "percentage") |> format() |> expect_match("can have any percentage")
-  71 |> grim_explain(43, 0, 1, "integer", x_meaning = "percentage")    |> format() |> expect_match("not to 71%.", fixed = TRUE)
-})
-
-
-test_that("continuous data are explained by their own reason, not by a missing `n`", {
-  # A missing `n` or `items_averaged` can be anything for continuous data, but
-  # the text was the one for integers, where it leaves the case open: "n is
-  # missing, and the case can't be decided without it" over "Inconsistent".
-  text <- function(explanation) format(explanation) |> paste(collapse = " ")
-
-  grimmer_explain(x = 5, sd = -1, n = NA, digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = "continuous")  |> text() |> expect_match("no data set has a negative SD.*Inconsistent")
-  grimmer_explain(x = 5, sd = -1, n = 10, digits_x = 0, digits_sd = 0, items_averaged = NA, data_type = "continuous") |> text() |> expect_match("no data set has a negative SD.*Inconsistent")
-  grim_explain(x = Inf, n = NA, digits_x = 2, items_averaged = 1, data_type = "continuous")                           |> text() |> expect_match("x is infinite.*Undecidable")
-  grim_explain(x = 2, n = NA, digits_x = 0, items_averaged = 0, data_type = "continuous")                             |> text() |> expect_match("number of items.*Undecidable")
-
-  # The header still shows the values as given:
-  grimmer_explain(x = 5, sd = -1, n = NA, digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = "continuous") |> text() |> expect_match("n = NA")
-
-  # Through the mapper:
-  tibble::tibble(x = 5, sd = -1, n = NA_real_) |>
-    grimmer_map(digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = "continuous") |>
-    explain_map() |>
-    dplyr::pull(explanation) |>
-    expect_match("no data set has a negative SD")
+  71 |> grim_explain(43, 0, 1, "integer", x_meaning = "percentage") |> format() |> expect_match("not to 71%.", fixed = TRUE)
 })
 
 

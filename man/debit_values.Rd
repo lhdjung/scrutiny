@@ -48,7 +48,7 @@ value does not keep them (\code{1.40} is \code{1.4}).}
 \code{\link[=debit]{debit()}}. There is no default, so that every call states this
 assumption. \code{"continuous"} is an error: such data can have any value that
 would be reported as the one given, so there are none to list. Under
-\code{NA}, a value set is undecidable unless no data can have it.}
+\code{NA}, every value set is undecidable.}
 
 \item{sd_meaning}{String. As in \code{\link[=debit]{debit()}}, but \code{"sd_sample_or_pop"} is
 not allowed: the same data have a different SD under each premise, so

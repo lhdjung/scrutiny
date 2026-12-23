@@ -55,9 +55,10 @@ SD_MEANINGS <- c("sd_sample", "sd_pop", "sd_sample_or_pop", "se")
 DEBIT_FORMULAS <- c("exact", "mean_n")
 X_MEANINGS <- c("mean", "percentage")
 
-# The values of GRIM's and GRIMMER's `data_type`. Unlike the ones above, the
-# argument has no default and takes one value per row, like `items_averaged`,
-# so the functions don't spell these out; see `test_data_type()`.
+# The values of `data_type`. Unlike the ones above, the argument has no default
+# and takes one value per row, like `items_averaged`, so the functions don't
+# spell these out. `"continuous"` is known only to be refused with a reason; see
+# `check_data_type_whole()`.
 DATA_TYPES <- c("integer", "continuous")
 
 

@@ -260,11 +260,10 @@ test_that("only sums with a passing remainder are enumerated, and they are count
 test_that("`data_type` is required, and continuous data are an error", {
   5.23 |> grimmer_values(2.55, 31, digits_x = 2, digits_sd = 2, items_averaged = 1)                           |> expect_error("only applies to whole numbers")
   5.23 |> grimmer_values(2.55, 31, digits_x = 2, digits_sd = 2, items_averaged = 1, data_type = "continuous") |> expect_error("`grimmer_values()` only applies", fixed = TRUE)
-  # Undecidable under `NA` if whole numbers can have the value set, but empty if
-  # no data can, as with a negative SD:
+  # Undecidable under `NA`, even with a negative SD:
   5.23 |> grimmer_values(2.55, 31, digits_x = 2, digits_sd = 2, items_averaged = 1, data_type = NA) |> nrow() |> expect_equal(1L)
   5.23 |> grimmer_values(2.55, 31, digits_x = 2, digits_sd = 2, items_averaged = 1, data_type = NA) |> _$x   |> expect_na()
-  5.23 |> grimmer_values(-1, 31, digits_x = 2, digits_sd = 0, items_averaged = 1, data_type = NA)   |> nrow() |> expect_equal(0L)
+  5.23 |> grimmer_values(-1, 31, digits_x = 2, digits_sd = 0, items_averaged = 1, data_type = NA)   |> _$x   |> expect_na()
 })
 
 

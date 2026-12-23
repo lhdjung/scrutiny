@@ -54,7 +54,7 @@ keep them (\code{1.40} is \code{1.4}).}
 as in \code{\link[=grimmer]{grimmer()}}. There is no default, so that every call states
 this assumption. \code{"continuous"} is an error: such data can have any
 value that would be reported as the one given, so there are none to
-list. Under \code{NA}, a value set is undecidable unless no data can have it.}
+list. Under \code{NA}, every value set is undecidable.}
 
 \item{sd_meaning}{String. As in \code{\link[=grimmer]{grimmer()}}, but \code{"sd_sample_or_pop"} is
 not allowed: the same sum of squares gives a different SD under each

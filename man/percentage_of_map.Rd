@@ -55,7 +55,8 @@ returns a tibble with one row and these columns:
 \enumerate{
 \item \code{all_cases}: total number of value sets.
 \item \code{incon_cases}: number of inconsistent value sets.
-\item \code{emp_incon}: proportion of inconsistent value sets.
+\item \code{emp_incon}: proportion of inconsistent value sets among those with a
+result, i.e., whose \code{consistency} is not \code{NA}.
 }
 }
 

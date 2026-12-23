@@ -36,12 +36,10 @@ No default.}
 \item \code{"integer"}: whole numbers, such as answers on a rating scale, counts,
 or yes/no answers for a percentage.
 \item \code{"continuous"}: anything else, such as body mass index or a visual
-analogue scale. The test does not apply, so the result is \code{TRUE}, or
-\code{NA} for a value set that describes no data, such as one with \code{n = 0}.
+analogue scale. The test does not apply to such data, so this is an error.
 }
 
-If \code{data_type} is \code{NA}, the result is \code{NA} unless both types give the
-same one.}
+If \code{data_type} is \code{NA}, so is the result.}
 
 \item{x_meaning}{String. What \code{x} is: \code{"mean"} (the default) or
 \code{"percentage"}. A percentage is divided by 100 and tested with two more

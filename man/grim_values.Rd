@@ -44,7 +44,7 @@ keep them (\code{1.40} is \code{1.4}).}
 as in \code{\link[=grim]{grim()}}. There is no default, so that every call states
 this assumption. \code{"continuous"} is an error: such data can have any
 value that would be reported as the one given, so there are none to
-list. Under \code{NA}, a value set is undecidable unless no data can have it.}
+list. Under \code{NA}, every value set is undecidable.}
 
 \item{x_meaning}{String. \code{"mean"} (the default) or \code{"percentage"}, as in
 \code{\link[=grim]{grim()}}.}

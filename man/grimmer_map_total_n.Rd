@@ -51,9 +51,10 @@ named in full.}
 averaged into each score, given as an argument or as a column of \code{data}.
 There is no default.}
 
-\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} or \code{"continuous"}.
-Like \code{items_averaged}, give it as an argument or as a
-column of \code{data}; there is no default. It is returned as a column.}
+\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} if the values are
+whole numbers. Like \code{items_averaged}, give it as an argument or as a column
+of \code{data}; there is no default. It is returned as a column. \code{"continuous"}
+is an error, so leave such rows out of \code{data}.}
 
 \item{rounding, threshold, symmetric, sd_meaning}{Passed on to
 \code{\link[=grimmer]{grimmer()}}, whose section \emph{Defaults} explains the defaults.}

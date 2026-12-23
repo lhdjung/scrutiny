@@ -385,7 +385,7 @@ test_that("`debit_plot_line()` draws the SDs that `debit()` admits", {
 test_that("`debit_plot_line()` checks its own arguments", {
   0.35 |> debit_plot_line(0.49, 20, 2)                                     |> expect_error("digits_sd")
   0.35 |> debit_plot_line(0.49, 20, 2, 2)                                  |> expect_error("Need to specify `data_type`")
-  0.35 |> debit_plot_line(0.49, 20, 2, 2, "continuous")                    |> expect_error("only applies to whole numbers")
+  0.35 |> debit_plot_line(0.49, 20, 2, 2, "continuous")                    |> expect_error("only applies to binary data")
   0.35 |> debit_plot_line(0.49, 20, 2, 2, NA)                              |> expect_error("can't be `NA`")
   0.35 |> debit_plot_line(0.49, 1, 2, 2, "integer")                        |> expect_error("at least 2")
   0.35 |> debit_plot_line(0.49, 1, 2, 2, "integer", sd_meaning = "sd_pop") |> expect_s3_class("ggplot")

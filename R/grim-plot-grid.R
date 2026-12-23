@@ -327,15 +327,6 @@ grim_plot_grid <- function(
     }
   }
 
-  # Continuous data pass whatever the raster says about them:
-  if (show_data) {
-    data <- drop_continuous(
-      data,
-      "GRIM",
-      "i" = "Set `show_data = FALSE` for the background raster on its own."
-    )
-  }
-
   if (is.null(digits)) {
     # `decimal_places()` on numeric `x` is unreliable because trailing zeros
     # are lost (`5.00` reads as 0 decimal places), so it is only a fallback for
@@ -700,33 +691,6 @@ grim_plot_grid <- function(
       y = paste("Fractional portion of", mean_percent_label)
     ) +
     ggplot2::theme(aspect.ratio = 1)
-}
-
-
-# Rows of continuous data, which pass any test, are left out of a plot with a
-# warning, or an error if none are left. The dots add bullets to the error.
-drop_continuous <- function(data, test, ...) {
-  is_continuous <- data[["data_type"]] %in% "continuous"
-  if (!any(is_continuous)) {
-    return(data)
-  }
-  n_continuous <- sum(is_continuous)
-  # DEBIT's whole numbers are 0 and 1:
-  numbers <- if (test == "DEBIT") "binary data (0 and 1)" else "whole numbers"
-  if (n_continuous == nrow(data)) {
-    abort_in_export(
-      "All value sets in `data` are continuous data.",
-      "i" = "{test} only applies to {numbers}, so there is nothing to \\
-      draw.",
-      ...
-    )
-  }
-  cli::cli_warn(c(
-    "!" = "Dropping {n_continuous} value set{?s} of continuous data from the \\
-    plot.",
-    "i" = "{test} only applies to {numbers}."
-  ))
-  data[!is_continuous, ]
 }
 
 

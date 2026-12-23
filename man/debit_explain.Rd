@@ -29,12 +29,9 @@ debit_explain(
 \code{sd}, including trailing zeros. There are no defaults, since a numeric
 value does not keep them (\code{1.40} is \code{1.4}).}
 
-\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} or \code{"continuous"}.
-No default. For DEBIT, \code{"integer"} means the binary
-values 0 and 1 that the test assumes. Continuous data can have any mean
-and SD from 0 to 1, so the result is \code{TRUE}, but a single value can only
-have an SD of 0. Values outside of 0 to 1 are an error for either data
-type.}
+\item{data_type}{String. As in \code{\link[=grim]{grim()}}: for DEBIT, \code{"integer"} means the
+binary values 0 and 1 that the test assumes. No default. \code{"continuous"} is
+an error.}
 
 \item{sd_meaning}{String. What \code{sd} really is: the sample SD,
 \code{"sd_sample"} (the default); the population SD, \code{"sd_pop"}; either one,

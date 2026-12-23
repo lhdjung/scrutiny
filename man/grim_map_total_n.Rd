@@ -49,9 +49,10 @@ averaged into each score, not the number of scale points. Give it as an
 argument or as a column of \code{data}; there is no default. It is returned as
 a column.}
 
-\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} or \code{"continuous"}.
-Like \code{items_averaged}, give it as an argument or as a
-column of \code{data}; there is no default. It is returned as a column.}
+\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} if the values are
+whole numbers. Like \code{items_averaged}, give it as an argument or as a column
+of \code{data}; there is no default. It is returned as a column. \code{"continuous"}
+is an error, so leave such rows out of \code{data}.}
 
 \item{x_meaning}{String. What the \code{x} values are: \code{"mean"} (the default) or
 \code{"percentage"}. Percentages are divided by 100 and tested with two more

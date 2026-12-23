@@ -23,9 +23,8 @@
 #'   keep them (`1.40` is `1.4`).
 #' @param n Integer. The sample size.
 #' @param items_averaged Integer. As in [`grim()`].
-#' @param data_type String. As in [`grim()`]. No default. For `"continuous"`
-#'   data, which GRIM can't find inconsistent, the result is 0, or `NA` where
-#'   [`grim()`] is `NA`.
+#' @param data_type String. As in [`grim()`]. No default. `"continuous"` is an
+#'   error.
 #' @param x_meaning String. `"mean"` (the default) or `"percentage"`, which
 #'   adds 2 to the decimal count, as in [`grim()`].
 #' @param rounding,threshold As in [`grim()`]. The count depends on the
@@ -57,13 +56,11 @@
 #' @seealso [`grim()`] and [`grim_map()`]; [`grim_binomial()`], which also
 #'   takes `digit_weights`.
 #'
-#' @return Double. For integer data, `grim_exp_incon()` and `grim_total()`
-#'   return `NA` if `x` is missing or infinite, if `digits_x` is missing, or if
-#'   `n` or `items_averaged` is missing or not a positive whole number. These
-#'   include every case that [`grim()`] cannot decide, and some that it can: a
-#'   mean may pass whatever `n` is, but how many fail depends on it. For
-#'   continuous data, they return 0, or `NA` where [`grim()`] is `NA`. Under
-#'   `data_type = NA`, they return `NA` unless the count is 0. A count above
+#' @return Double. `grim_exp_incon()` and `grim_total()` return `NA` if `x` is
+#'   missing or infinite, if `digits_x` or `data_type` is missing, or if `n` or
+#'   `items_averaged` is missing or not a positive whole number. These include
+#'   every case that [`grim()`] cannot decide, and some that it can: a mean may
+#'   pass whatever `n` is, but how many fail depends on it. A count above
 #'   2^53, which only `digits_x` of 14 or more with `x_meaning = "percentage"`
 #'   can reach, is the nearest number a double can hold.
 #'
@@ -364,12 +361,9 @@ grim_total <- function(
   if (is.factor(data_type)) {
     error_data_type_factor()
   }
-  data_type_bad <- data_type[
-    !is.na(data_type) & !(is.character(data_type) & data_type %in% DATA_TYPES)
-  ]
+  data_type_bad <- data_type[!is.na(data_type) & !data_type %in% "integer"]
   if (length(data_type_bad) > 0L) {
-    data_type <- data_type_bad[[1L]]
-    arg_match_in_export(data_type, DATA_TYPES)
+    check_data_type_whole(data_type_bad[[1L]])
   }
   # A string `x` is how 0.6.1 took it:
   check_not_factor(x, "x")
@@ -429,7 +423,8 @@ grim_total <- function(
   # that `grim()` decides, as with `x` missing: the count depends on it.
   decidable <- is_decidable_n_items(n, items_averaged) &
     is.finite(x) &
-    is.finite(n_values)
+    is.finite(n_values) &
+    !is.na(data_type)
 
   # From 2^52 on, `%%` below loses accuracy. No study has that many values, and
   # `grim()` refuses far smaller ones:
@@ -558,16 +553,6 @@ grim_total <- function(
   )
 
   n_incon[!decidable] <- NA_real_
-
-  # Continuous data can have any mean, unless they are no data at all, and a
-  # missing `data_type` might be continuous; see `test_data_type()`:
-  is_continuous <- data_type %in% "continuous"
-  n_incon[is_continuous] <- 0
-  n_incon[
-    is_continuous &
-      (!is_decidable_continuous(n, items_averaged) | is.infinite(x))
-  ] <- NA_real_
-  n_incon[is.na(data_type) & !n_incon %in% 0] <- NA_real_
   n_incon
 }
 

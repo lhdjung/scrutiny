@@ -36,7 +36,8 @@ returns a tibble with one row and these columns:
 \enumerate{
 \item \code{all_cases}: total number of rows.
 \item \code{incon_cases}: number of inconsistent rows.
-\item \code{emp_incon}: proportion of inconsistent rows.
+\item \code{emp_incon}: proportion of inconsistent rows among those with a
+result, i.e., whose \code{consistency} is not \code{NA}.
 }
 }
 

@@ -173,7 +173,7 @@ grimmer_explain <- function(
       sd = format_reported(sd, digits_sd),
       n = n,
       items_averaged = items_averaged,
-      data_type = "\"integer\""
+      data_type = if (is.na(data_type)) NA else "\"integer\""
     )
     new_explanation(
       "GRIMMER",
@@ -187,45 +187,9 @@ grimmer_explain <- function(
     )
   }
 
-  if (!identical(data_type, "integer")) {
-    explain_integer <- function(fill = FALSE) {
-      grimmer_explain(
-        x = x,
-        sd = sd,
-        n = if (fill && is.na(n)) sd_min_n(sd_meaning) else n,
-        digits_x = digits_x,
-        digits_sd = digits_sd,
-        items_averaged = if (fill && is.na(items_averaged)) {
-          1
-        } else {
-          items_averaged
-        },
-        data_type = "integer",
-        rounding = rounding,
-        threshold = threshold,
-        symmetric = symmetric,
-        sd_meaning = sd_meaning
-      )
-    }
-    return(explain_data_type(
-      data_type,
-      consistency,
-      explain_integer,
-      explain,
-      "mean and SD",
-      names(verdict_continuous(
-        n,
-        items_averaged,
-        min_n = sd_min_n(sd_meaning),
-        x = x,
-        sd = sd,
-        digits_sd = digits_sd,
-        rounding = rounding,
-        threshold = threshold,
-        symmetric = symmetric
-      )),
-      format_reported(sd, digits_sd)
-    ))
+  # `grimmer_scalar()` has refused continuous data:
+  if (is.na(data_type)) {
+    return(explain(explain_data_type_missing("GRIMMER")))
   }
 
   # `grimmer_scalar()` has checked `sd_meaning`, and the arguments are known not

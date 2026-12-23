@@ -49,9 +49,7 @@ random, so its probability of consistency is \code{1 - exp_incon}, with
 sets, the test uses the Poisson binomial distribution rather than averaging
 the probabilities. Value sets whose \code{consistency} or \code{exp_incon} is \code{NA}
 are left out; \code{exp_incon} can be \code{NA} even where the value set has a
-definite result (see \code{\link[=grim_exp_incon]{grim_exp_incon()}}). Value sets with \code{data_type = "continuous"} have an \code{exp_incon} of 0, so they count as certain successes:
-they leave the p-value unchanged but raise \code{estimate} and the interval.
-Filter them out first to compare only the others.
+definite result (see \code{\link[=grim_exp_incon]{grim_exp_incon()}}).
 
 With \code{digit_weights}, the null hypothesis is that the final digits follow
 these weights instead, and the other decimal digits are random. Each

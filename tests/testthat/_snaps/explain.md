@@ -229,68 +229,27 @@
       
       ==> Inconsistent
 
-# explanations say what the data type does
+# explanations say if the data type is missing
 
-    Code
-      grim_explain(x = 5.19, n = 28, digits_x = 2, items_averaged = 1, data_type = "continuous")
-    Output
-      GRIM test: x = 5.19, n = 28, items_averaged = 1, data_type = "continuous"
-      
-      The data are continuous, so they can have any mean. The test only applies to
-      integers, so the value set is consistent.
-      
-      ==> Consistent
     Code
       grim_explain(x = 5.19, n = 28, digits_x = 2, items_averaged = 1, data_type = NA)
     Output
       GRIM test: x = 5.19, n = 28, items_averaged = 1, data_type = NA
       
-      The data type is missing. If the data are integers, the test goes as follows.
-      
-      The mean was reported as 5.19, with 2 decimal places. Before rounding (assuming
-      either rounding up from 5 or down from 5), it could have been anything from
-      5.185 to 5.195.
-      
-      The mean of 28 integers is their sum divided by 28. So the sum must be from
-      5.185 * 28 = 145.18 to 5.195 * 28 = 145.46.
-      
-      A sum of integers is itself an integer, but there is no integer in this range.
-      The nearest ones are 145 and 146. They give 145 / 28 = 5.1786 and
-      146 / 28 = 5.2143, which round to 5.18 and 5.21, not to 5.19.
-      
-      If the data are continuous, they can have any mean. So whether the value set is
-      consistent depends on the data type.
+      The data type is missing. GRIM only applies to whole numbers, so the case can't
+      be decided without it.
       
       ==> Undecidable
     Code
-      grim_explain(x = 5.19, n = 32, digits_x = 2, items_averaged = 1, data_type = NA)
+      debit_explain(x = 0.35, sd = 0.49, n = 20, digits_x = 2, digits_sd = 2,
+        data_type = NA)
     Output
-      GRIM test: x = 5.19, n = 32, items_averaged = 1, data_type = NA
+      DEBIT test: x = 0.35, sd = 0.49, n = 20, data_type = NA
       
-      The mean was reported as 5.19, with 2 decimal places. Before rounding (assuming
-      either rounding up from 5 or down from 5), it could have been anything from
-      5.185 to 5.195.
+      The data type is missing. DEBIT only applies to binary data (0 and 1), so the
+      case can't be decided without it.
       
-      The mean of 32 integers is their sum divided by 32. So the sum must be from
-      5.185 * 32 = 165.92 to 5.195 * 32 = 166.24.
-      
-      A sum of integers is itself an integer, and 166 is in this range:
-      166 / 32 = 5.1875, which rounds to 5.19.
-      
-      The data type is missing, but this doesn't matter here. If the data are
-      continuous, they can have any mean, so the value set is consistent either way.
-      
-      ==> Consistent
-    Code
-      grimmer_explain(x = 5.23, sd = 2.55, n = 35, digits_x = 2, digits_sd = 2,
-        items_averaged = 1, data_type = "continuous")
-    Output
-      GRIMMER test: x = 5.23, sd = 2.55, n = 35, items_averaged = 1, data_type = "continuous"
-      
-      The data are continuous, so they can have any mean and SD. The test only
-      applies to integers, so the value set is consistent.
-      
-      ==> Consistent
+      ==> Undecidable
 
 # `explain_print()` prints as expected
 

@@ -48,6 +48,8 @@ grim(
 )
 ```
 
+A missing `data_type` always gives `NA`, because the tests don't apply to data other than whole numbers.
+
 A few cases are still `NA` although every value would give the same result:
 
 - GRIMMER with `n` or `items_averaged` missing is only `TRUE` if data that are all the same value fit, and only `FALSE` if the SD is negative or, with `items_averaged` known, below the smallest that whole numbers with the mean can have. An SE is never below such a floor.

@@ -611,23 +611,16 @@ test_that("the error about too large a sum doesn't mention `items_averaged`", {
 })
 
 
-test_that("`data_type` decides whether DEBIT applies", {
+test_that("DEBIT refuses continuous data", {
   # Seven 1s among 20 values have a mean of 0.35 and an SD of 0.49, not 0.18:
-  0.35 |> debit(c(0.18, 0.49), 20, 2, 2, "integer")    |> expect_equal(c(FALSE, TRUE))
-  0.35 |> debit(c(0.18, 0.49), 20, 2, 2, "continuous") |> expect_equal(c(TRUE, TRUE))
-  0.35 |> debit(c(0.18, 0.49), 20, 2, 2, NA)           |> expect_equal(c(NA, TRUE))
-  0.35 |> debit(0.18, 20, 2, 2) |> expect_error("Need to specify `data_type`")
-  out <- tibble::tibble(x = 0.35, sd = 0.18, n = 20, data_type = c("integer", "continuous", NA)) |>
-    debit_map(digits_x = 2, digits_sd = 2, show_rec = TRUE)
-  out$data_type   |> expect_equal(c("integer", "continuous", NA))
-  out$consistency |> expect_equal(c(FALSE, TRUE, NA))
-  out[1:2, ] |> debit_plot() |> expect_warning("Dropping 1 value set of continuous data")
-})
-
-test_that("continuous data pass only value sets that some data can have", {
-  types <- c("integer", "continuous", NA)
-  # A single value has a population SD of 0, and no sample SD:
-  1 |> debit(c(0.5, 0), 1, 1, 1, "continuous", sd_meaning = "sd_pop") |> expect_equal(c(FALSE, TRUE))
-  1 |> debit(0.5, 1, 1, 1, types, sd_meaning = "sd_pop")               |> expect_equal(c(FALSE, FALSE, FALSE))
-  0.5 |> debit(0.5, c(1, 0), 1, 1, "continuous")                       |> expect_equal(c(NA, NA))
+  0.35 |> debit(c(0.18, 0.49), 20, 2, 2, "integer") |> expect_equal(c(FALSE, TRUE))
+  0.35 |> debit(c(0.18, 0.49), 20, 2, 2, NA)        |> expect_equal(c(NA, NA))
+  0.35 |> debit(0.18, 20, 2, 2, "continuous") |> expect_error("`debit()` only applies to binary data", fixed = TRUE)
+  0.35 |> debit(0.18, 20, 2, 2)               |> expect_error("Need to specify `data_type`")
+  df <- tibble::tibble(x = 0.35, sd = 0.18, n = 20, data_type = c("integer", NA))
+  out <- df |> debit_map(digits_x = 2, digits_sd = 2, show_rec = TRUE)
+  out$data_type   |> expect_equal(df$data_type)
+  out$consistency |> expect_equal(c(FALSE, NA))
+  df$data_type[2L] <- "continuous"
+  df |> debit_map(digits_x = 2, digits_sd = 2) |> expect_error("In row 2 of `data`")
 })

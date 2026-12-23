@@ -30,8 +30,8 @@ test_that("uncached methods are computed with their `threshold`", {
 
 test_that("`data_type` is required and decides the cells as in `grim()`", {
   integer <- grim_grid(1, data_type = "integer")
-  1 |> grim_grid(data_type = "continuous") |> _$consistency |> expect_equal(rep(TRUE, nrow(integer)))
-  1 |> grim_grid(data_type = NA)           |> _$consistency |> expect_equal(ifelse(integer$consistency, TRUE, NA))
+  1 |> grim_grid(data_type = "continuous") |> expect_error("`grim_grid()` only applies to whole numbers", fixed = TRUE)
+  1 |> grim_grid(data_type = NA)           |> _$consistency |> is.na() |> all() |> expect_true()
   integer$frac |> grim(integer$n, digits_x = 1, items_averaged = 1, data_type = NA) |> expect_equal(grim_grid(1, data_type = NA)$consistency)
   1 |> grim_grid()                         |> expect_error("Need to specify `data_type`")
   1 |> grim_grid(data_type = "discrete")   |> expect_error("data_type")

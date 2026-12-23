@@ -51,9 +51,8 @@ A tibble with these columns:
 \item \code{digits_x}, \code{digits_sd}: the numbers of decimal places, as given.
 \item \code{consistency}: GRIMMER consistency of \code{x}, \code{sd}, \code{n}, and \code{items_averaged}.
 \code{NA} for a case that cannot be decided, such as one with a missing value.
-\item \code{reason}: \code{"Passed all"} if consistent, or \code{"Continuous data"} if the
-test does not apply; otherwise the test that failed, or why the case
-cannot be decided.
+\item \code{reason}: \code{"Passed all"} if consistent; otherwise the test that failed, or
+why the case cannot be decided.
 \item Any other columns from \code{data}.
 }
 
@@ -93,7 +92,8 @@ returns a tibble with one row and these columns:
 \enumerate{
 \item \code{all_cases}: total number of value sets.
 \item \code{incon_cases}: number of GRIMMER-inconsistent value sets.
-\item \code{emp_incon}: proportion of GRIMMER-inconsistent value sets.
+\item \code{emp_incon}: proportion of GRIMMER-inconsistent value sets among those with a
+result, i.e., whose \code{consistency} is not \code{NA}.
 \item \code{fail_grim}: number of value sets that fail GRIM.
 \item \code{fail_test1}, \code{fail_test3}: number of value sets that fail GRIMMER's
 first or third test. Test 2 is implied by test 1, so it never fails.

@@ -38,31 +38,12 @@ grim_scalar <- function(
   scale <- rounding_scale(rounding, threshold, symmetric)
   check_newly_numeric(x, digits_x, scale = scale)
 
-  if (!identical(data_type, "integer")) {
-    verdict <- unname(verdict_continuous(n, items_averaged, x = x))
-    return(test_data_type(
-      data_type,
-      test_integer = function() {
-        grim_scalar(
-          x = x,
-          n = n,
-          digits_x = digits_x,
-          items_averaged = items_averaged,
-          data_type = "integer",
-          x_meaning = x_meaning,
-          show_rec = show_rec,
-          rounding = rounding,
-          threshold = threshold,
-          symmetric = symmetric
-        )
-      },
-      continuous = if (show_rec) {
-        c(list(verdict), rep(list(NA_real_), 5L))
-      } else {
-        verdict
-      },
-      missing = if (show_rec) c(list(NA), rep(list(NA_real_), 5L)) else NA
-    ))
+  # Undecidable if missing, and an error if the data are continuous:
+  if (!identical(data_type, "integer") && !check_data_type_whole(data_type)) {
+    if (show_rec) {
+      return(c(list(NA), rep(list(NA_real_), 5L)))
+    }
+    return(NA)
   }
 
   # GRIM asks which integer sums of `n * items_averaged` integer values have a
@@ -311,7 +292,8 @@ grim_all_means_pass <- function(
 #'   would let multi-item scales pass unnoticed. `data_type` must be specified
 #'   because GRIM only applies to whole numbers. A default of `"integer"`
 #'   would let the test flag means of continuous data, which can take any
-#'   value.
+#'   value. A result of `TRUE` for such data would look like a passed test, so
+#'   `"continuous"` is an error instead.
 #'
 #'   `x`, `n`, `digits_x`, `items_averaged`, and `data_type` are vectorized
 #'   and recycled to a common length by the tidyverse rules: an argument has
@@ -337,11 +319,9 @@ grim_all_means_pass <- function(
 #'   - `"integer"`: whole numbers, such as answers on a rating scale, counts,
 #'   or yes/no answers for a percentage.
 #'   - `"continuous"`: anything else, such as body mass index or a visual
-#'   analogue scale. The test does not apply, so the result is `TRUE`, or
-#'   `NA` for a value set that describes no data, such as one with `n = 0`.
+#'   analogue scale. The test does not apply to such data, so this is an error.
 #'
-#'   If `data_type` is `NA`, the result is `NA` unless both types give the
-#'   same one.
+#'   If `data_type` is `NA`, so is the result.
 #' @param x_meaning String. What `x` is: `"mean"` (the default) or
 #'   `"percentage"`. A percentage is divided by 100 and tested with two more
 #'   decimal places, as the proportion it is. See *Defaults* in [`grim()`].
@@ -420,15 +400,6 @@ grim_all_means_pass <- function(
 #'   items_averaged = 1,
 #'   data_type = "integer",
 #'   x_meaning = "percentage"
-#' )
-#'
-#' # Means of continuous data, such as reaction times, can take any value:
-#' grim(
-#'   x = 5.19,
-#'   n = 28,
-#'   digits_x = 2,
-#'   items_averaged = 1,
-#'   data_type = "continuous"
 #' )
 
 # The signature mirrors `grim_scalar()`'s minus `show_rec`; see

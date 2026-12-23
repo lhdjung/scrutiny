@@ -481,31 +481,43 @@ test_that("a decimal `threshold` counts toward the digits that must stay exact",
 })
 
 
-test_that("`data_type` decides whether GRIM applies", {
-  # 5.19 fails at `n = 28` and passes at `n = 32` as whole numbers:
-  c(5.19, 5.19) |> grim(c(28, 32), 2, 1, "integer")       |> expect_equal(c(FALSE, TRUE))
-  c(5.19, 5.19) |> grim(c(28, 32), 2, 1, "continuous")    |> expect_equal(c(TRUE, TRUE))
-  # A missing data type could be continuous, so only a pass is forced:
-  c(5.19, 5.19) |> grim(c(28, 32), 2, 1, NA)              |> expect_equal(c(NA, TRUE))
-  # One per value set:
-  c(5.19, 5.19) |> grim(28, 2, 1, c("integer", "continuous")) |> expect_equal(c(FALSE, TRUE))
+test_that("GRIM refuses continuous data", {
+  # 5.19 fails at `n = 28` and passes at `n = 32`:
+  c(5.19, 5.19) |> grim(c(28, 32), 2, 1, "integer") |> expect_equal(c(FALSE, TRUE))
+  # Continuous data were `TRUE`, which looked like a passed test:
+  5.19 |> grim(28, 2, 1, "continuous")                 |> expect_error("`grim()` only applies to whole numbers", fixed = TRUE)
+  5.19 |> grim(28, 2, 1, c("integer", "continuous"))   |> expect_error("`grim()` only applies to whole numbers", fixed = TRUE)
+  # Even where whole numbers would be undecidable:
+  Inf  |> grim(0, 2, 1, "continuous")                  |> expect_error("`grim()` only applies to whole numbers", fixed = TRUE)
+  # Nothing is decided without the data type:
+  c(5.19, 5.19) |> grim(c(28, 32), 2, 1, NA) |> expect_equal(c(NA, NA))
   5.19 |> grim(28, 2, 1)         |> expect_error("Need to specify `data_type`")
   5.19 |> grim(28, 2, 1, "int")  |> expect_error("Did you mean", fixed = TRUE)
   pigs1 |> grim_map(digits_x = 2, items_averaged = 1) |> expect_error("or give `data` a `data_type` column")
-  # Continuous data are undecidable where whole numbers are because they are
-  # no data at all, but a missing value can be anything:
-  c(5.2, Inf, 5.2, 5.2) |> grim(c(0, 10, 20.5, NA), 1, 1, "continuous") |> expect_equal(c(NA, NA, NA, TRUE))
-  5.2 |> grim(20, 1, 0, "continuous") |> expect_equal(NA)
   5.2 |> grim(20, 1, 1, NULL) |> expect_error("must not be `NULL`")
 })
 
+test_that("every mapper tier refuses continuous data and names the row", {
+  message <- function(expr) tryCatch(expr, error = conditionMessage)
+  type <- c("integer", "continuous")
+  df <- tibble::tibble(x = c(5.19, 5.18), n = 28, data_type = type)
+  out <- df |> grim_map(digits_x = 2, items_averaged = 1) |> message()
+  out |> expect_match("`grim_map()` only applies to whole numbers", fixed = TRUE)
+  out |> expect_match("In row 2 of `data`", fixed = TRUE)
+  out |> expect_match("dplyr::filter(data_type == \"integer\")", fixed = TRUE)
+  df |> grim_map_seq(digits_x = 2, items_averaged = 1) |> message() |> expect_match("In row 2 of `data`", fixed = TRUE)
+  tibble::tibble(x1 = 3.43, x2 = 5.28, n = c(90, 91), data_type = type) |>
+    grim_map_total_n(digits_x = 2, items_averaged = 1) |>
+    message() |>
+    expect_match("In row 2 of `data`", fixed = TRUE)
+  # No row is to blame if the argument applies to all of them:
+  pigs1 |> grim_map(digits_x = 2, items_averaged = 1, data_type = "continuous") |> message() |> grepl(pattern = "In row") |> expect_false()
+})
+
 test_that("`data_type` is a column of mapper output, and `exp_incon` follows it", {
-  df <- tibble::tibble(x = 5.19, n = c(28, 28, 28, 500), data_type = c("integer", "continuous", NA, NA))
+  df <- tibble::tibble(x = 5.19, n = c(28, 28, 500, 500), data_type = c("integer", NA, "integer", NA))
   out <- df |> grim_map(digits_x = 2, items_averaged = 1)
   out$data_type   |> expect_equal(df$data_type)
-  out$consistency |> expect_equal(c(FALSE, TRUE, NA, TRUE))
-  # Zero for continuous data, and `NA` where a missing data type could change it:
-  out$exp_incon   |> expect_equal(c(0.72, 0, NA, 0))
-  # The argument applies to every row:
-  pigs1 |> grim_map(digits_x = 2, items_averaged = 1, data_type = "continuous") |> _$consistency |> all() |> expect_true()
+  out$consistency |> expect_equal(c(FALSE, NA, TRUE, NA))
+  out$exp_incon   |> expect_equal(c(0.72, NA, 0, NA))
 })

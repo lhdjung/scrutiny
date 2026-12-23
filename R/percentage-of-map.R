@@ -31,7 +31,8 @@
 #'
 #' 1. `all_cases`: total number of value sets.
 #' 2. `incon_cases`: number of inconsistent value sets.
-#' 3. `emp_incon`: proportion of inconsistent value sets.
+#' 3. `emp_incon`: proportion of inconsistent value sets among those with a
+#'    result, i.e., whose `consistency` is not `NA`.
 #'
 #' @include percentage-of.R function-map.R
 #'

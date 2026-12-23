@@ -16,11 +16,7 @@ debit_values_scalar <- function(
   threshold = 5,
   symmetric = FALSE
 ) {
-  sd_meaning <- check_debit_values_args(
-    sd_meaning,
-    formula,
-    if (!missing(data_type)) data_type
-  )
+  sd_meaning <- check_debit_values_args(sd_meaning, formula)
 
   consistency <- debit_scalar(
     x = x,
@@ -86,7 +82,7 @@ debit_values_scalar <- function(
 
 # The checks of `debit_values()` and `debit_closest()` beyond `debit()`'s.
 # Returns `sd_meaning` matched:
-check_debit_values_args <- function(sd_meaning, formula, data_type) {
+check_debit_values_args <- function(sd_meaning, formula) {
   # The same data give a different SD under each premise:
   sd_meaning <- check_sd_meaning_single(sd_meaning)
   # Only actual samples have values to list:
@@ -99,11 +95,6 @@ check_debit_values_args <- function(sd_meaning, formula, data_type) {
       "i" = "Use {.val exact}, the default, for the samples of `n` binary \\
       values."
     )
-  }
-  # `"continuous"` is an error; a missing `data_type` (`NULL` here) is an error
-  # in `debit_scalar()`, after the checks for the arguments before it:
-  if (!is.null(data_type)) {
-    check_data_type_whole(data_type)
   }
   sd_meaning
 }
@@ -122,11 +113,7 @@ debit_closest_scalar <- function(
   threshold = 5,
   symmetric = FALSE
 ) {
-  sd_meaning <- check_debit_values_args(
-    sd_meaning,
-    formula,
-    if (!missing(data_type)) data_type
-  )
+  sd_meaning <- check_debit_values_args(sd_meaning, formula)
   consistency <- debit_scalar(
     x = x,
     sd = sd,
@@ -256,7 +243,7 @@ debit_values_tibble <- function(ones, n, sd_meaning) {
 #'   [`debit()`]. There is no default, so that every call states this
 #'   assumption. `"continuous"` is an error: such data can have any value that
 #'   would be reported as the one given, so there are none to list. Under
-#'   `NA`, a value set is undecidable unless no data can have it.
+#'   `NA`, every value set is undecidable.
 #' @param formula String. As in [`debit()`], but only `"exact"`, the default,
 #'   is allowed: `"mean_n"` takes the mean as anything that would be reported
 #'   as `x`, so there are no values to list.

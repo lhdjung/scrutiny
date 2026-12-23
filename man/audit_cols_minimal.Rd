@@ -20,8 +20,8 @@ a tibble with the three columns every such method must have:
 \item \code{all_cases}: the number of rows, including undecidable ones.
 \item \code{incon_cases}: the number of rows where \code{consistency} is \code{FALSE}.
 A case the test could not decide is \code{NA} there and not counted.
-\item \code{emp_incon}: the empirical rate of inconsistency,
-\code{incon_cases / all_cases}.
+\item \code{emp_incon}: the empirical rate of inconsistency, i.e., \code{incon_cases}
+divided by the number of rows where \code{consistency} is not \code{NA}.
 }
 
 Add further columns as needed. See \emph{Examples} for how to name the method.

@@ -48,8 +48,7 @@ other \code{n}.
 
 A rectangle can be too small to see, so each is drawn over a point at the
 reported mean and SD. Value sets with \code{NA} in a column needed for drawing
-are left out with a warning, and so are those of continuous data, to which
-DEBIT doesn't apply.
+are left out with a warning.
 
 The labels come from \code{\link[ggrepel:geom_text_repel]{ggrepel::geom_text_repel()}}, which places them at
 random to minimize overlap. A fixed seed makes the placement the same on

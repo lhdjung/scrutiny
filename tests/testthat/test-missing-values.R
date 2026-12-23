@@ -171,7 +171,9 @@ test_that("`audit()` counts an undecidable case as neither", {
   out_audit <- out |> audit()
   out_audit$incon_cases |> expect_equal(1L)
   out_audit$all_cases |> expect_equal(3L)
-  out_audit$emp_incon |> expect_equal(1 / 3)
+  # The rate leaves it out, too, or missing values would make a study look good:
+  out_audit$emp_incon |> expect_equal(1 / 2)
+  out[2L, ] |> audit() |> _$emp_incon |> expect_equal(NA_real_)
 })
 
 
@@ -348,12 +350,6 @@ test_that("a value set that is inconsistent with the decimal places it shows is 
   5.19 |> grim_closest(28, digits_x = NA, items_averaged = 1, data_type = "integer")                                              |> _$x |> expect_equal(145 / 28)
   grimmer_scalar(2.5, 1.05, 10, 1, NA, 1, show_reason = TRUE, data_type = "integer")[[2L]]                  |> expect_equal("GRIMMER inconsistent (test 1)")
 
-  # Continuous data: a single value has a population SD of 0, which 0.5 is
-  # not rounded from at any number of decimal places. This was `TRUE`:
-  2   |> grimmer(0.5, 1, digits_x = 0, digits_sd = NA, items_averaged = 1, data_type = "continuous", sd_meaning = "sd_pop") |> expect_false()
-  0.5 |> debit(0.5, 1, digits_x = 1, digits_sd = NA, data_type = "continuous", sd_meaning = "sd_pop")                     |> expect_false()
-  2   |> grimmer(0, 1, digits_x = 0, digits_sd = NA, items_averaged = 1, data_type = "continuous", sd_meaning = "sd_pop")   |> expect_true()
-
   # Nothing else that is missing or undecidable is decided by it:
   5.19 |> grim(NA, digits_x = NA, items_averaged = 1, data_type = "integer") |> expect_na()
   5.19 |> grim(0, digits_x = NA, items_averaged = 1, data_type = "integer")  |> expect_na()
@@ -446,10 +442,11 @@ test_that("a negative SD is inconsistent whatever else is missing", {
   5 |> grimmer(-1, NA, digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = "integer")  |> expect_false()
   5 |> grimmer(-1, 10, digits_x = 0, digits_sd = 0, items_averaged = NA, data_type = "integer") |> expect_false()
   5 |> grimmer(-1, NA, digits_x = 0, digits_sd = NA, items_averaged = 1, data_type = "integer") |> expect_false()
-  5 |> grimmer(-1, NA, digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = NA)         |> expect_false()
   grimmer_scalar(5, -1, NA, 0, 0, 1, show_reason = TRUE, data_type = "integer")[[2L]]           |> expect_equal("Negative SD")
   # An `n` that describes no data set is still undecidable:
   5 |> grimmer(-1, 0, digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = "integer")   |> expect_na()
+  # Nothing is decided without the data type:
+  5 |> grimmer(-1, 10, digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = NA)         |> expect_na()
   grimmer_explain(x = 5, sd = -1, n = NA, digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = "integer") |>
     format() |>
     paste(collapse = " ") |>
@@ -587,18 +584,6 @@ test_that("a missing `n`, `items_averaged`, or `x` that can't change the verdict
   2   |> grimmer(0, 1, 0, 0, NA, "integer", sd_meaning = "sd_pop") |> expect_true()
   NA  |> grimmer(0, NA, 0, 2, 1, "integer")                     |> expect_true()
   (1:5) |> vapply(\(items) grimmer(5.4, 0, 18, 1, 1, items, "integer"), logical(1L)) |> expect_equal(c(FALSE, FALSE, FALSE, FALSE, TRUE))
-
-  # Continuous data can have any SD, except a single value's population SD:
-  f_cont <- function(sd, n, sd_meaning = "sd_pop") grimmer(7.6, sd, n, 1, 1, 1, "continuous", sd_meaning = sd_meaning)
-  2.9 |> f_cont(NA)                                      |> expect_na()
-  2.9 |> f_cont(1)                                       |> expect_false()
-  2.9 |> f_cont(NA, sd_meaning = "sd_sample_or_pop")     |> expect_na()
-  2.9 |> f_cont(NA, sd_meaning = "sd_sample")            |> expect_true()
-  NA  |> f_cont(1)                                       |> expect_na()
-  0   |> f_cont(NA)                                      |> expect_true()
-  0.6 |> debit(0.3, NA, 1, 1, "continuous", sd_meaning = "sd_pop") |> expect_na()
-  5.2 |> grim(1, 1, 1, "continuous")                     |> expect_true()
-  grimmer_explain(7.6, 2.9, NA, 1, 1, 1, "continuous", sd_meaning = "sd_pop") |> format() |> paste(collapse = " ") |> expect_match("unless n is 1")
 
   # Binary data have an SD of about sqrt(p * (1 - p)), but an SE shrinks
   # with `n`:

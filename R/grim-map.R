@@ -25,9 +25,10 @@
 #'   averaged into each score, not the number of scale points. Give it as an
 #'   argument or as a column of `data`; there is no default. It is returned as
 #'   a column.
-#' @param data_type String. As in [`grim()`]: `"integer"` or `"continuous"`.
-#'   Like `items_averaged`, give it as an argument or as a
-#'   column of `data`; there is no default. It is returned as a column.
+#' @param data_type String. As in [`grim()`]: `"integer"` if the values are
+#'   whole numbers. Like `items_averaged`, give it as an argument or as a column
+#'   of `data`; there is no default. It is returned as a column. `"continuous"`
+#'   is an error, so leave such rows out of `data`.
 #' @param x_meaning String. What the `x` values are: `"mean"` (the default) or
 #'   `"percentage"`. Percentages are divided by 100 and tested with two more
 #'   decimal places. It applies to the whole call, so test a table that mixes
@@ -80,10 +81,11 @@
 #' 1. `all_cases`: total number of value sets.
 #' 2. `testable_cases`: number of value sets with a positive `exp_incon`.
 #' 3. `incon_cases`: number of GRIM-inconsistent value sets.
-#' 4. `emp_incon`: proportion of GRIM-inconsistent value sets.
+#' 4. `emp_incon`: proportion of GRIM-inconsistent value sets among those with
+#'    a result, i.e., whose `consistency` is not `NA`.
 #' 5. `exp_incon`: mean probability of GRIM inconsistency.
 #' 6. `ratio`: ratio of `emp_incon` to `exp_incon`, both computed over the
-#'    value sets that could be decided.
+#'    value sets with a result and an `exp_incon`.
 #'
 #' @include audit.R grim.R grim-stats.R function-map.R restore-zeros.R
 #'

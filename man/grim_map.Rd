@@ -41,9 +41,10 @@ averaged into each score, not the number of scale points. Give it as an
 argument or as a column of \code{data}; there is no default. It is returned as
 a column.}
 
-\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} or \code{"continuous"}.
-Like \code{items_averaged}, give it as an argument or as a
-column of \code{data}; there is no default. It is returned as a column.}
+\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} if the values are
+whole numbers. Like \code{items_averaged}, give it as an argument or as a column
+of \code{data}; there is no default. It is returned as a column. \code{"continuous"}
+is an error, so leave such rows out of \code{data}.}
 
 \item{x_meaning}{String. What the \code{x} values are: \code{"mean"} (the default) or
 \code{"percentage"}. Percentages are divided by 100 and tested with two more
@@ -118,10 +119,11 @@ returns a tibble with one row and these columns:
 \item \code{all_cases}: total number of value sets.
 \item \code{testable_cases}: number of value sets with a positive \code{exp_incon}.
 \item \code{incon_cases}: number of GRIM-inconsistent value sets.
-\item \code{emp_incon}: proportion of GRIM-inconsistent value sets.
+\item \code{emp_incon}: proportion of GRIM-inconsistent value sets among those with
+a result, i.e., whose \code{consistency} is not \code{NA}.
 \item \code{exp_incon}: mean probability of GRIM inconsistency.
 \item \code{ratio}: ratio of \code{emp_incon} to \code{exp_incon}, both computed over the
-value sets that could be decided.
+value sets with a result and an \code{exp_incon}.
 }
 }
 

@@ -21,8 +21,7 @@
 #'
 #'   A rectangle can be too small to see, so each is drawn over a point at the
 #'   reported mean and SD. Value sets with `NA` in a column needed for drawing
-#'   are left out with a warning, and so are those of continuous data, to which
-#'   DEBIT doesn't apply.
+#'   are left out with a warning.
 #'
 #'   The labels come from [`ggrepel::geom_text_repel()`], which places them at
 #'   random to minimize overlap. A fixed seed makes the placement the same on
@@ -153,9 +152,6 @@ debit_plot <- function(
     )
     data[cols_rec] <- rec[cols_rec]
   }
-
-  # Continuous data pass, so they have no bounds to draw:
-  data <- drop_continuous(data, "DEBIT")
 
   # Name the missing columns rather than let subsetting fail with a vctrs error:
   check_cols_needed(data, cols_needed, "i" = "`debit_map()` output has them.")

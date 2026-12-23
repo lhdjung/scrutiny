@@ -306,7 +306,7 @@ grim_closest_scalar <- function(
 #'   as in [`grim()`]. There is no default, so that every call states
 #'   this assumption. `"continuous"` is an error: such data can have any
 #'   value that would be reported as the one given, so there are none to
-#'   list. Under `NA`, a value set is undecidable unless no data can have it.
+#'   list. Under `NA`, every value set is undecidable.
 #' @param x_meaning String. `"mean"` (the default) or `"percentage"`, as in
 #'   [`grim()`].
 #' @param rounding,threshold,symmetric The same as in [`grim()`].

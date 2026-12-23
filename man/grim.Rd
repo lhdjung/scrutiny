@@ -37,12 +37,10 @@ No default.}
 \item \code{"integer"}: whole numbers, such as answers on a rating scale, counts,
 or yes/no answers for a percentage.
 \item \code{"continuous"}: anything else, such as body mass index or a visual
-analogue scale. The test does not apply, so the result is \code{TRUE}, or
-\code{NA} for a value set that describes no data, such as one with \code{n = 0}.
+analogue scale. The test does not apply to such data, so this is an error.
 }
 
-If \code{data_type} is \code{NA}, the result is \code{NA} unless both types give the
-same one.}
+If \code{data_type} is \code{NA}, so is the result.}
 
 \item{x_meaning}{String. What \code{x} is: \code{"mean"} (the default) or
 \code{"percentage"}. A percentage is divided by 100 and tested with two more
@@ -96,7 +94,8 @@ items is a mean of more values, which changes the test. A default of 1
 would let multi-item scales pass unnoticed. \code{data_type} must be specified
 because GRIM only applies to whole numbers. A default of \code{"integer"}
 would let the test flag means of continuous data, which can take any
-value.
+value. A result of \code{TRUE} for such data would look like a passed test, so
+\code{"continuous"} is an error instead.
 
 \code{x}, \code{n}, \code{digits_x}, \code{items_averaged}, and \code{data_type} are vectorized
 and recycled to a common length by the tidyverse rules: an argument has
@@ -143,15 +142,6 @@ grim(
   items_averaged = 1,
   data_type = "integer",
   x_meaning = "percentage"
-)
-
-# Means of continuous data, such as reaction times, can take any value:
-grim(
-  x = 5.19,
-  n = 28,
-  digits_x = 2,
-  items_averaged = 1,
-  data_type = "continuous"
 )
 }
 \references{

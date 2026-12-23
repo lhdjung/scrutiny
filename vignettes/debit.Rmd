@@ -125,7 +125,7 @@ pigs3 |>
   audit()
 ```
 
-- `all_cases`, `incon_cases`, `emp_incon`: the total number of value sets, the number of inconsistent ones, and their ratio.
+- `all_cases`, `incon_cases`, `emp_incon`: the total number of value sets, the number of inconsistent ones, and their proportion among those with a test result.
 - `mean_x`, `mean_sd`: the means of the reported means and SDs.
 - `distinct_n`: the number of distinct sample sizes.
 

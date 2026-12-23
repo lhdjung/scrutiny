@@ -1,5 +1,9 @@
 # scrutiny (development version)
 
+- `data_type = "continuous"` is now an error in every function that has this argument. GRIM, GRIMMER, and DEBIT only apply to whole numbers (for DEBIT, 0 and 1), but the result for continuous data used to be `TRUE`, which looked like a passed test. If only some rows of your data are continuous, leave them out, e.g., with `dplyr::filter(data_type == "integer")`. A `data_type` of `NA` now always gives `NA`.
+
+- In `audit()` summaries of mapper output, `emp_incon` is now the proportion of inconsistent cases among those with a result. It used to include cases whose `consistency` is `NA`, so a study looked better the more of its values were missing. This also applies to `audit_cols_minimal()`.
+
 - `grim_exp_incon()` and `grim_binomial()` have a new `digit_weights` argument. By default, they assume that every decimal digit of a made-up value is equally likely. People who make up numbers tend to prefer some final digits, such as 0 and 5, so `digit_weights` gives the final digits 0 to 9 relative weights instead: `grim_exp_incon(x = 83.29, n = 20, digits_x = 2, items_averaged = 1, data_type = "integer", digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1))` is `1`, since the possible means are multiples of 0.05. The result is exact, counted with whole numbers like the default. `grim_binomial()` recomputes its probabilities with the settings of the `grim_map()` call, so trying several weights shows whether a result depends on digit preferences.
 
 # scrutiny 1.0.0

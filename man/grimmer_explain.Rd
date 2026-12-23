@@ -35,9 +35,8 @@ keep them (\code{1.40} is \code{1.4}).}
 
 \item{items_averaged}{Integer. As in \code{\link[=grim]{grim()}}, for \code{x} and \code{sd}.}
 
-\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} or \code{"continuous"}.
-No default. Continuous data can have any mean and any SD of 0 or more, but
-a single value only an SD of 0.}
+\item{data_type}{String. As in \code{\link[=grim]{grim()}}: \code{"integer"} if the values are
+whole numbers. No default. \code{"continuous"} is an error.}
 
 \item{sd_meaning}{String. What \code{sd} really is. \code{"sd_sample"} (the
 default) is the sample SD, which divides by \code{n - 1}; \code{"sd_pop"} is the

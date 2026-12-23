@@ -157,18 +157,12 @@ mappers, `manage_helper_col()` is then called without `default`, and an
 `data_type` (`DATA_TYPES` in `R/aaa.R`: `"integer"`, `"continuous"`) is a second helper of GRIM and GRIMMER, and DEBIT's only one,
 with no default, for the same reason: the tests only apply to whole numbers
 (for DEBIT, 0 and 1). A missing one calls
-`error_data_type_missing()`. The `*_scalar()` functions pass anything but
-`"integer"` to `test_data_type()` (`R/utils.R`), which returns
-`verdict_continuous()`'s result for continuous data and applies the NA rule
-to a missing value. The
-`*_explain()` functions do the same through `explain_data_type()`, and
-`grim_total()` returns 0 for continuous data, so `exp_incon` follows; it and
-`grim_exp_incon()` require `data_type` too. `grim_plot_grid()` and
-`debit_plot()` leave continuous rows out via `drop_continuous()`. The functions that list
-or draw the values whole numbers can have (`*_values()`, `*_closest()`,
-`*_plot_line()`) require `data_type` too, so that every call states the
-assumption, but `"continuous"` is an error there (`check_data_type_whole()`);
-`grim_grid()` follows `grim()`. GRIM's
+`error_data_type_missing()`. `"continuous"` is an error in every function that
+takes `data_type`, raised by `check_data_type_whole()` (`R/utils.R`), and `NA`
+leaves the case undecided. Until after 1.0.0, continuous data were `TRUE`, which
+looked like a passed test and diluted the rates of `audit()`. Don't return a
+verdict for them again. The value is only known in order to be refused with a
+reason. GRIM's
 `x_meaning` (`"mean"` or `"percentage"`, `X_MEANINGS`) replaced the logical
 `percent` before 1.0.0; it is an enum like `sd_meaning`. The exports without
 dots keep `percent = deprecated()` to call `stop_percent()`, and

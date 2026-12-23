@@ -152,7 +152,7 @@ grim_explain <- function(
       x = format_reported(x, digits_x),
       n = n,
       items_averaged = items_averaged,
-      data_type = "\"integer\"",
+      data_type = if (is.na(data_type)) NA else "\"integer\"",
       x_meaning = if (is_percentage) "\"percentage\""
     )
     new_explanation(
@@ -166,32 +166,9 @@ grim_explain <- function(
     )
   }
 
-  if (!identical(data_type, "integer")) {
-    explain_integer <- function(fill = FALSE) {
-      grim_explain(
-        x = x,
-        n = if (fill && is.na(n)) 1 else n,
-        digits_x = digits_x,
-        items_averaged = if (fill && is.na(items_averaged)) {
-          1
-        } else {
-          items_averaged
-        },
-        data_type = "integer",
-        x_meaning = x_meaning,
-        rounding = rounding,
-        threshold = threshold,
-        symmetric = symmetric
-      )
-    }
-    return(explain_data_type(
-      data_type,
-      consistency,
-      explain_integer,
-      explain,
-      x_meaning,
-      names(verdict_continuous(n, items_averaged, x = x))
-    ))
+  # `grim_scalar()` has refused continuous data:
+  if (is.na(data_type)) {
+    return(explain(explain_data_type_missing("GRIM")))
   }
 
   # Consistent although `n` or `items_averaged` is missing: see `grim_scalar()`.
@@ -529,112 +506,15 @@ grim_explain <- function(
 
 # Shared by all explanations ----------------------------------------------
 
-# The explanation for data that are not plainly whole numbers, as decided by
-# `test_data_type()`: the one for whole numbers, `explain_integer()`, with a
-# paragraph on the data type. `explain` makes an explanation from paragraphs.
-# `what` is what continuous data can have any of, `reason` the name of
-# `verdict_continuous()`'s result, and `sd` the SD as reported, for a value set
-# that is no single value's. `explain_integer(fill = TRUE)` takes a missing `n`
-# or `items_averaged` for the least that the test admits.
-explain_data_type <- function(
-  data_type,
-  consistency,
-  explain_integer,
-  explain,
-  what,
-  reason,
-  sd = NULL
-) {
-  text_continuous <- switch(
-    reason,
-    "Continuous data" = paste0("they can have any ", what),
-    "SD of a single value" = paste0(
-      "they can have any mean, but a single value has an SD of 0, which ",
-      "would not have been reported as ",
-      sd
-    ),
-    "Maybe a single value" = paste0(
-      "they can have any mean and SD, unless n is 1: a single value has an ",
-      "SD of 0, which would not have been reported as ",
-      sd,
-      ". n is missing, so the case can't be decided"
-    ),
-    "SD of a single value missing" = paste0(
-      "they can have any mean and SD, except that a single value has an SD ",
-      "of 0. The SD is missing, so the case can't be decided"
-    )
+# The explanation for a missing `data_type`, whatever the other values are:
+explain_data_type_missing <- function(test) {
+  paste0(
+    "The data type is missing. ",
+    test,
+    " only applies to ",
+    data_applicable(test),
+    ", so the case can't be decided without it."
   )
-
-  # Continuous data are explained by their own reason alone, so the explanation
-  # for whole numbers is not needed, and might be refused at sizes that
-  # continuous data can have:
-  if (identical(data_type, "continuous") && !is.null(text_continuous)) {
-    out <- explain(paste0(
-      "The data are continuous, so ",
-      text_continuous,
-      if (isTRUE(consistency)) {
-        ". The test only applies to integers, so the value set is consistent."
-      } else {
-        "."
-      }
-    ))
-  } else {
-    out <- explain_integer()
-
-    # Undecidable value sets and negative SDs are no data's, which the
-    # explanation for whole numbers says -- but a missing `n` or
-    # `items_averaged` can be anything for continuous data
-    # (`verdict_continuous()`), so it is not the reason there, as it would be
-    # for whole numbers. It is filled in to get at the reason that is:
-    if (identical(data_type, "continuous")) {
-      out$paragraphs <- explain_integer(fill = TRUE)$paragraphs
-    }
-
-    if (!is.null(text_continuous) && is.na(data_type)) {
-      out$paragraphs <- if (identical(consistency, NA)) {
-        c(
-          "The data type is missing. If the data are integers, the test goes as follows.",
-          out$paragraphs,
-          paste0(
-            "If the data are continuous, ",
-            text_continuous,
-            if (
-              reason %in%
-                c("Maybe a single value", "SD of a single value missing")
-            ) {
-              "."
-            } else {
-              ". So whether the value set is consistent depends on the data type."
-            }
-          )
-        )
-      } else {
-        c(
-          out$paragraphs,
-          paste0(
-            "The data type is missing, but this doesn't matter here. If the ",
-            "data are continuous, ",
-            text_continuous,
-            ", so the value set is ",
-            if (consistency) "consistent" else "inconsistent",
-            " either way."
-          )
-        )
-      }
-    }
-  }
-
-  out$consistency <- consistency
-  out$inputs <- sub(
-    "data_type = \"integer\"",
-    paste0(
-      "data_type = ",
-      if (is.na(data_type)) "NA" else paste0("\"", data_type, "\"")
-    ),
-    out$inputs,
-    fixed = TRUE
-  )
-  out
 }
 
 new_explanation <- function(

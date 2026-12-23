@@ -267,43 +267,12 @@ grimmer_scalar <- function(
   # which matters here: this runs once per row. `SD_MEANINGS` is the default:
   sd_meaning <- arg_match_in_export(sd_meaning, SD_MEANINGS)
 
-  if (!identical(data_type, "integer")) {
-    verdict <- verdict_continuous(
-      n,
-      items_averaged,
-      min_n = sd_min_n(sd_meaning),
-      x = x,
-      sd = sd,
-      digits_sd = digits_sd,
-      rounding = rounding,
-      threshold = threshold,
-      symmetric = symmetric
-    )
-    return(test_data_type(
-      data_type,
-      test_integer = function() {
-        grimmer_scalar(
-          x = x,
-          sd = sd,
-          n = n,
-          digits_x = digits_x,
-          digits_sd = digits_sd,
-          items_averaged = items_averaged,
-          data_type = "integer",
-          show_reason = show_reason,
-          rounding = rounding,
-          threshold = threshold,
-          symmetric = symmetric,
-          sd_meaning = sd_meaning
-        )
-      },
-      continuous = if (show_reason) {
-        list(unname(verdict), names(verdict))
-      } else {
-        unname(verdict)
-      },
-      missing = if (show_reason) list(NA, "Missing value") else NA
-    ))
+  # Undecidable if missing, and an error if the data are continuous:
+  if (!identical(data_type, "integer") && !check_data_type_whole(data_type)) {
+    if (show_reason) {
+      return(list(NA, "Missing value"))
+    }
+    return(NA)
   }
 
   if (sd_meaning == "sd_sample_or_pop") {
@@ -422,7 +391,7 @@ grimmer_scalar <- function(
   if (
     !is.na(sd) &&
       sd < 0 &&
-      is_decidable_continuous(n, items_averaged, sd_min_n(sd_meaning))
+      is_decidable_given(n, items_averaged, sd_min_n(sd_meaning))
   ) {
     if (show_reason) {
       return(list(FALSE, "Negative SD"))
@@ -860,9 +829,8 @@ grimmer_n_missing <- function(
 #'   trailing zeros. There is no default, since a numeric value does not
 #'   keep them (`1.40` is `1.4`).
 #' @param items_averaged Integer. As in [`grim()`], for `x` and `sd`.
-#' @param data_type String. As in [`grim()`]: `"integer"` or `"continuous"`.
-#'   No default. Continuous data can have any mean and any SD of 0 or more, but
-#'   a single value only an SD of 0.
+#' @param data_type String. As in [`grim()`]: `"integer"` if the values are
+#'   whole numbers. No default. `"continuous"` is an error.
 #' @param sd_meaning String. What `sd` really is. `"sd_sample"` (the
 #'   default) is the sample SD, which divides by `n - 1`; `"sd_pop"` is the
 #'   population SD, which divides by `n`; `"sd_sample_or_pop"` accepts either;

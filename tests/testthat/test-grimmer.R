@@ -1372,42 +1372,22 @@ test_that("an integer `n` doesn't overflow in the shift of a large mean", {
 })
 
 
-test_that("`data_type` decides whether GRIMMER applies", {
-  # 5.23 and 2.55 fail at `n = 35` and pass at `n = 31` as whole numbers:
-  c(5.23, 5.23) |> grimmer(2.55, c(35, 31), 2, 2, 1, "integer")    |> expect_equal(c(FALSE, TRUE))
-  c(5.23, 5.23) |> grimmer(2.55, c(35, 31), 2, 2, 1, "continuous") |> expect_equal(c(TRUE, TRUE))
-  c(5.23, 5.23) |> grimmer(2.55, c(35, 31), 2, 2, 1, NA)           |> expect_equal(c(NA, TRUE))
-  # Before `sd_meaning = "sd_sample_or_pop"` tries the two conventions:
-  5.23 |> grimmer(2.55, 35, 2, 2, 1, "continuous", sd_meaning = "sd_sample_or_pop") |> expect_true()
+test_that("GRIMMER refuses continuous data", {
+  # 5.23 and 2.55 fail at `n = 35` and pass at `n = 31`:
+  c(5.23, 5.23) |> grimmer(2.55, c(35, 31), 2, 2, 1, "integer") |> expect_equal(c(FALSE, TRUE))
+  c(5.23, 5.23) |> grimmer(2.55, c(35, 31), 2, 2, 1, NA)        |> expect_equal(c(NA, NA))
+  for (sd_meaning in SD_MEANINGS) {
+    5.23 |> grimmer(2.55, 35, 2, 2, 1, "continuous", sd_meaning = sd_meaning) |> expect_error("`grimmer()` only applies to whole numbers", fixed = TRUE)
+  }
   5.23 |> grimmer(2.55, 35, 2, 2, 1) |> expect_error("Need to specify `data_type`")
-  out <- tibble::tibble(x = 5.23, sd = 2.55, n = 35, data_type = c("integer", "continuous", NA)) |>
-    grimmer_map(digits_x = 2, digits_sd = 2, items_averaged = 1)
-  out$consistency |> expect_equal(c(FALSE, TRUE, NA))
-  out$reason      |> expect_equal(c("GRIMMER inconsistent (test 3)", "Continuous data", "Missing value"))
-})
-
-test_that("continuous data pass only value sets that some data can have", {
-  types <- c("integer", "continuous", NA)
-  # No data have a negative SD, and a single value has a population SD of 0:
-  5 |> grimmer(-1, 20, 0, 0, 1, types)                       |> expect_equal(c(FALSE, FALSE, FALSE))
-  5 |> grimmer(1, 1, 0, 0, 1, types, sd_meaning = "sd_pop") |> expect_equal(c(FALSE, FALSE, FALSE))
-  5.3 |> grimmer(0, 1, 1, 0, 1, types, sd_meaning = "sd_pop") |> expect_equal(c(FALSE, TRUE, NA))
-  5 |> grimmer(1, 1, 0, 0, 1, types, sd_meaning = "sd_sample_or_pop") |> expect_equal(c(FALSE, FALSE, FALSE))
-  # No data have these sample sizes, and no sample SD exists for one value:
-  5 |> grimmer(1, c(0, 20.5, 1), 0, 0, 1, "continuous") |> expect_equal(c(NA, NA, NA))
-  5 |> grimmer(1, 20, 0, 0, 0, "continuous")            |> expect_equal(NA)
-  # A missing value can be anything:
-  NA |> grimmer(1, NA, 0, 0, 1, "continuous") |> expect_true()
-  out <- tibble::tibble(x = 5, sd = c(-1, 1, 1), n = c(20, 1, 0)) |>
-    grimmer_map(digits_x = 0, digits_sd = 0, items_averaged = 1, data_type = "continuous", sd_meaning = "sd_pop")
-  out$reason |> expect_equal(c("Negative SD", "SD of a single value", "No testable value set"))
-})
-
-test_that("`sd_meaning` is checked for continuous data, too", {
-  5.2 |> grimmer(1.1, 20, 1, 1, 1, "continuous", sd_meaning = "foo") |> expect_error("must be one of")
-  tibble::tibble(x = 5.2, sd = 1.1, n = 20) |>
-    grimmer_map(digits_x = 1, digits_sd = 1, items_averaged = 1, data_type = "continuous", sd_meaning = "foo") |>
-    expect_error("must be one of")
+  # `sd_meaning` is checked whatever the data type is:
+  5.23 |> grimmer(2.55, 35, 2, 2, 1, NA, sd_meaning = "foo") |> expect_error("must be one of")
+  df <- tibble::tibble(x = 5.23, sd = 2.55, n = 35, data_type = c("integer", NA))
+  out <- df |> grimmer_map(digits_x = 2, digits_sd = 2, items_averaged = 1)
+  out$consistency |> expect_equal(c(FALSE, NA))
+  out$reason      |> expect_equal(c("GRIMMER inconsistent (test 3)", "Missing value"))
+  df$data_type[2L] <- "continuous"
+  df |> grimmer_map(digits_x = 2, digits_sd = 2, items_averaged = 1) |> expect_error("In row 2 of `data`")
 })
 
 

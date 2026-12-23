@@ -44,7 +44,7 @@ grim(x = 5.27, n = 43, digits_x = 2, items_averaged = 1, data_type = "integer")
 `data_type` says what kind of data the mean summarizes. GRIM only applies to whole numbers:
 
 - `"integer"`: whole numbers, such as answers on a rating scale or counts.
-- `"continuous"`: anything else, such as reaction times or body mass index. Any mean is possible, so the result is `TRUE`.
+- `"continuous"`: anything else, such as reaction times or body mass index. Any mean is possible, so the test says nothing about such data, and `grim()` throws an error. Leave them out.
 
 None of these arguments has a default, since the result depends on all of them.
 
@@ -164,7 +164,7 @@ flying_pigs1 |>
 ```
 
 - `all_cases`, `testable_cases`: the number of value sets, and of those with a positive `exp_incon`.
-- `incon_cases`, `emp_incon`: the number and proportion of inconsistent value sets.
+- `incon_cases`, `emp_incon`: the number of inconsistent value sets, and their proportion among those with a test result, i.e., without those whose `consistency` is `NA`.
 - `exp_incon`: the mean probability of GRIM inconsistency.
 - `ratio`: the ratio of `emp_incon` to `exp_incon`, computed over the cases with a test result.
 

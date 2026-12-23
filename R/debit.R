@@ -712,37 +712,9 @@ debit_scalar <- function(
 
   check_debit_inputs_all(x, sd)
 
-  if (!identical(data_type, "integer")) {
-    verdict <- verdict_continuous(
-      n,
-      min_n = sd_min_n(sd_meaning),
-      sd = sd,
-      digits_sd = digits_sd,
-      rounding = rounding,
-      threshold = threshold,
-      symmetric = symmetric
-    )
-    return(test_data_type(
-      data_type,
-      test_integer = function() {
-        debit_scalar(
-          x = x,
-          sd = sd,
-          n = n,
-          digits_x = digits_x,
-          digits_sd = digits_sd,
-          data_type = "integer",
-          formula = formula,
-          rounding = rounding,
-          threshold = threshold,
-          symmetric = symmetric,
-          sd_meaning = sd_meaning,
-          show_rec = show_rec
-        )
-      },
-      continuous = debit_result(unname(verdict), show_rec),
-      missing = debit_undecidable(show_rec)
-    ))
+  # Undecidable if missing, and an error if the data are continuous:
+  if (!identical(data_type, "integer") && !check_data_type_whole(data_type)) {
+    return(debit_undecidable(show_rec))
   }
 
   # As in `grimmer_sd_sample_or_pop()`, the verdict is the population SD's
@@ -995,12 +967,9 @@ debit_scalar <- function(
 #' @param digits_x,digits_sd Integer. The number of decimal places in `x` and
 #'   `sd`, including trailing zeros. There are no defaults, since a numeric
 #'   value does not keep them (`1.40` is `1.4`).
-#' @param data_type String. As in [`grim()`]: `"integer"` or `"continuous"`.
-#'   No default. For DEBIT, `"integer"` means the binary
-#'   values 0 and 1 that the test assumes. Continuous data can have any mean
-#'   and SD from 0 to 1, so the result is `TRUE`, but a single value can only
-#'   have an SD of 0. Values outside of 0 to 1 are an error for either data
-#'   type.
+#' @param data_type String. As in [`grim()`]: for DEBIT, `"integer"` means the
+#'   binary values 0 and 1 that the test assumes. No default. `"continuous"` is
+#'   an error.
 #' @param formula String. `"exact"` (the default) only considers means that
 #'   `n` binary values can have, i.e., `k / n` for a whole number `k`.
 #'   `"mean_n"` treats the mean as continuous, as in Heathers and Brown

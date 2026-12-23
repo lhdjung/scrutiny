@@ -10,8 +10,7 @@ grim_grid(digits_x, data_type, rounding = "up_or_down", threshold = 5)
 \item{digits_x}{Integer. Number of decimal places, from 1 to 3.}
 
 \item{data_type}{String. \code{"integer"} if the values are whole numbers, as in
-\code{\link[=grim]{grim()}}. Under \code{"continuous"}, every cell is consistent, and under
-\code{NA}, the inconsistent ones are \code{NA}.}
+\code{\link[=grim]{grim()}}. \code{"continuous"} is an error.}
 
 \item{rounding, threshold}{The same as in \code{\link[=grim]{grim()}}.}
 }

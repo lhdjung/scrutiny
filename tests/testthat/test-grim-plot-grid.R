@@ -359,14 +359,6 @@ test_that("`digits_x` and `tile_size` are checked", {
 })
 
 
-test_that("continuous data are left out, with a warning", {
-  data <- pigs1 |> dplyr::mutate(data_type = rep(c("integer", "continuous"), 6L)) |> grim_map(digits_x = 2, items_averaged = 1)
-  expect_warning(p <- grim_plot_grid(data), "Dropping 6 value sets of continuous data")
-  p |> ggplot2::layer_data(2L) |> nrow() |> expect_equal(6L)
-  pigs1 |> grim_map(digits_x = 2, items_averaged = 1, data_type = "continuous") |> grim_plot_grid() |> expect_error("All value sets")
-})
-
-
 test_that("an inconsistent value set without a mean or its decimal places is dropped", {
   # GRIMMER says `FALSE` with these missing if no mean goes with the SD. The
   # row then failed a base R `if ()`, or was left to ggplot2 to remove:

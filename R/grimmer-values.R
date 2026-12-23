@@ -19,11 +19,6 @@ grimmer_values_scalar <- function(
   # The same sum of squares gives a different SD under each premise, so the
   # values of the two can't be told apart in one table:
   sd_meaning <- check_sd_meaning_single(sd_meaning)
-  # `"continuous"` is an error; a missing `data_type` is an error in
-  # `grimmer_scalar()`, after the checks for the arguments before it:
-  if (!missing(data_type)) {
-    check_data_type_whole(data_type)
-  }
 
   consistency <- grimmer_scalar(
     x = x,
@@ -270,9 +265,6 @@ grimmer_closest_scalar <- function(
   symmetric = FALSE
 ) {
   sd_meaning <- check_sd_meaning_single(sd_meaning)
-  if (!missing(data_type)) {
-    check_data_type_whole(data_type)
-  }
 
   consistency <- grimmer_scalar(
     x = x,
@@ -812,7 +804,7 @@ square_attainable_below <- function(r, n, lower, upper) {
 #'   as in [`grimmer()`]. There is no default, so that every call states
 #'   this assumption. `"continuous"` is an error: such data can have any
 #'   value that would be reported as the one given, so there are none to
-#'   list. Under `NA`, a value set is undecidable unless no data can have it.
+#'   list. Under `NA`, every value set is undecidable.
 #' @param sd_meaning String. As in [`grimmer()`], but `"sd_sample_or_pop"` is
 #'   not allowed: the same sum of squares gives a different SD under each
 #'   premise, so call `grimmer_values()` once for each. Under `"se"`, the `sd`

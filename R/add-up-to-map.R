@@ -23,7 +23,8 @@
 #'
 #' 1. `all_cases`: total number of rows.
 #' 2. `incon_cases`: number of inconsistent rows.
-#' 3. `emp_incon`: proportion of inconsistent rows.
+#' 3. `emp_incon`: proportion of inconsistent rows among those with a
+#'    result, i.e., whose `consistency` is not `NA`.
 #'
 #' @include add-up-to.R function-map.R
 #'

@@ -215,15 +215,14 @@ test_that("`grim_total()` and `grim_exp_incon()` check `rounding` themselves", {
 })
 
 
-test_that("`data_type` is required, and continuous data give 0", {
+test_that("`data_type` is required, and continuous data are an error", {
   5.19 |> grim_exp_incon(28, 2, 1) |> expect_error("Need to specify `data_type`")
   5.19 |> grim_total(28, 2, 1)     |> expect_error("Need to specify `data_type`")
-  5.19 |> grim_total(28, 2, 1, c("integer", "continuous", NA))  |> expect_equal(c(72, 0, NA))
-  5.19 |> grim_total(500, 2, 1, c("integer", "continuous", NA)) |> expect_equal(c(0, 0, 0))
-  # `NA` where `grim()` is, as for no data at all:
-  c(5.2, 5.2, Inf) |> grim_total(c(0, NA, 10), 1, 1, "continuous") |> expect_equal(c(NA, 0, NA))
-  # Like `grim()`, which is `TRUE` there; it used to divide 0 by `10^NA`:
-  5.19 |> grim_exp_incon(28, NA, 1, c("integer", "continuous")) |> expect_equal(c(NA, 0))
+  5.19 |> grim_total(28, 2, 1, c("integer", NA))  |> expect_equal(c(72, NA))
+  5.19 |> grim_total(500, 2, 1, c("integer", NA)) |> expect_equal(c(0, NA))
+  5.19 |> grim_total(28, 2, 1, c("integer", "continuous")) |> expect_error("`grim_total()` only applies to whole numbers", fixed = TRUE)
+  5.19 |> grim_exp_incon(28, 2, 1, "continuous")           |> expect_error("`grim_exp_incon()` only applies to whole numbers", fixed = TRUE)
+  5.19 |> grim_total(28, 2, 1, c(NA, "int"))               |> expect_error("must be one of")
   5.19 |> grim_total(28, 2, 1, NULL)              |> expect_error("must not be `NULL`")
   5.19 |> grim_total(28, 2, NULL, "integer")      |> expect_error("must not be `NULL`")
   5.19 |> grim_total(28, 2, 1, factor("integer")) |> expect_error("must be a character vector")
@@ -271,9 +270,9 @@ test_that("equal `digit_weights` change nothing, and neither do whole numbers", 
   # Means that are multiples of 0.05 only end in 0 or 5:
   83.29 |> grim_exp_incon(20, 2, 1, "integer", digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1)) |> expect_equal(1)
   83.29 |> grim_exp_incon(20, 2, 1, "integer", digit_weights = c(1, 0, 0, 0, 0, 1, 0, 0, 0, 0)) |> expect_equal(0)
-  # Zero, `NA`, and continuous data stay as they are:
+  # Zero and `NA` stay as they are:
   5.19 |> grim_exp_incon(c(500, NA), 2, 1, "integer", digit_weights = 1:10) |> expect_equal(c(0, NA))
-  5.19 |> grim_exp_incon(28, 2, 1, "continuous", digit_weights = 1:10)      |> expect_equal(0)
+  5.19 |> grim_exp_incon(28, 2, 1, NA, digit_weights = 1:10)                |> expect_equal(NA_real_)
 })
 
 

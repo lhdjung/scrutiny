@@ -1012,34 +1012,26 @@ error_data_type_missing <- function() {
   msg_column <- if (grepl("_map", name_fn)) {
     " or give `data` a `data_type` column"
   }
-  # The functions that list or draw the values whole numbers can have, such as
-  # `grim_values()`; see `check_data_type_whole()`:
-  # Plain strings: cli doesn't interpolate the text it splices in.
-  msg_continuous <- if (grepl("_values$|_closest$|_plot_line$", name_fn)) {
-    paste0("`", name_fn, "()` only applies to whole numbers.")
-  } else {
-    paste(
-      "The test does not apply, so the result is `TRUE` unless no data at all",
-      "can have the value set."
-    )
-  }
 
   abort_in_export(
     "Need to specify `data_type`{msg_column}.",
     "*" = "{.val integer}: the values are whole numbers, such as answers on a \\
     rating scale or counts.",
     "*" = "{.val continuous}: the values are not whole numbers, such as \\
-    reaction times. {msg_continuous}"
+    reaction times. This is an error because `{name_fn}()` only applies to \\
+    {data_applicable(name_fn)}."
   )
 }
 
 
-# `data_type` in the functions that list or draw the values that whole numbers
-# can have, such as `grim_values()`. Continuous data have no such values, so
-# `"continuous"` is an error, but the argument is required all the same, so
-# that every call states what it assumes. Returns `TRUE` for `"integer"` and
-# `FALSE` for `NA`, which leaves the value set undecidable, unless `allow_na`
-# is `FALSE`, as for a plot, which then has nothing to draw.
+# The tests, and functions such as `grim_values()`, only apply to whole numbers.
+# Continuous data can have any mean and SD, so a result for them would be
+# mistaken for a passed test: `"continuous"` is an error. The argument is
+# required all the same, so that every call states what it assumes. Returns
+# `TRUE` for `"integer"` and `FALSE` for `NA`, which leaves the value set
+# undecidable, unless `allow_na` is `FALSE`, as for a plot, which then has
+# nothing to draw. The `*_scalar()` functions run once per row, so they only
+# call this if `data_type` is not plainly `"integer"`.
 check_data_type_whole <- function(data_type, allow_na = TRUE) {
   check_length(data_type, 1L)
   if (is.factor(data_type)) {
@@ -1057,13 +1049,28 @@ check_data_type_whole <- function(data_type, allow_na = TRUE) {
   if (arg_match_in_export(data_type, DATA_TYPES) == "continuous") {
     name_fn <- name_last_export()
     abort_in_export(
-      "`{name_fn}()` only applies to whole numbers.",
+      "`{name_fn}()` only applies to {data_applicable(name_fn)}.",
       "x" = "`data_type` is {.val continuous}.",
-      "i" = "Continuous data can have any value that would be reported as \\
-      the one given, so there are no values to list or draw."
+      "i" = "Continuous data, such as reaction times, can have any mean and \\
+      SD, so `{name_fn}()` can't say anything about them.",
+      "i" = if (grepl("_map", name_fn)) {
+        "If only some rows are continuous, leave them out, e.g., with \\
+        `dplyr::filter(data_type == \"integer\")`."
+      }
     )
   }
   TRUE
+}
+
+
+# What a test applies to, by its name or that of one of its functions. DEBIT's
+# whole numbers are 0 and 1:
+data_applicable <- function(name) {
+  if (grepl("^debit", name, ignore.case = TRUE)) {
+    "binary data (0 and 1)"
+  } else {
+    "whole numbers"
+  }
 }
 
 
@@ -1119,87 +1126,6 @@ error_data_type_factor <- function() {
     "i" = "Convert it with `as.character()`, or read the data with \\
     `stringsAsFactors = FALSE`."
   )
-}
-
-
-# What the tests return for data that are not plainly whole numbers.
-# `test_integer` is a function that runs the test as if they were,
-# `continuous` is the result for continuous data, from `verdict_continuous()`,
-# and `missing` the one for an undecidable case. A missing `data_type` might be
-# either, so it is `NA` unless both agree.
-test_data_type <- function(data_type, test_integer, continuous, missing) {
-  check_length(data_type, 1L)
-  if (is.factor(data_type)) {
-    error_data_type_factor()
-  }
-  if (is.na(data_type)) {
-    out <- test_integer()
-    agree <- identical(out[[1L]], continuous[[1L]])
-    return(if (agree) out else missing)
-  }
-  data_type <- arg_match_in_export(data_type, DATA_TYPES)
-  if (data_type == "continuous") continuous else test_integer()
-}
-
-
-# The verdict on continuous data, named by its reason. Such data can have any
-# mean and SD, so a missing value can be anything and passes. Only a value set
-# that no data can have does not: it is undecidable, as for whole numbers, if
-# `n` or `items_averaged` is given but is no whole number of at least `min_n`
-# (see `is_decidable_continuous()`) or a value is infinite. It is inconsistent
-# if the SD is negative, or if it is the population SD of a single value,
-# which is 0, and 0 would not have been reported as `sd`; and undecidable if a
-# missing `n` or SD leaves this open.
-verdict_continuous <- function(
-  n,
-  items_averaged = 1,
-  min_n = 1,
-  x = NA,
-  sd = NA,
-  digits_sd = NA,
-  rounding = "up_or_down",
-  threshold = 5,
-  symmetric = FALSE
-) {
-  if (!is_decidable_continuous(n, items_averaged, min_n)) {
-    return(c("No testable value set" = NA))
-  }
-  if (is.infinite(x) || is.infinite(sd)) {
-    return(c("Infinite value" = NA))
-  }
-  if (!is.na(sd) && sd < 0) {
-    return(c("Negative SD" = FALSE))
-  }
-  # An SD of a single value is only tested where `min_n` is 1, as for a
-  # population SD. A missing `n` may be 1 there, and a missing SD may be 0 or
-  # not. GRIM tests no SD:
-  if (!missing(sd) && min_n == 1 && (is.na(n) || n == 1)) {
-    if (is.na(sd)) {
-      return(c("SD of a single value missing" = NA))
-    }
-    # With the decimal places missing, the fewest that `sd` can have: if 0 is
-    # not rounded to it with these, it is not with more.
-    digits_sd <- digits_least(sd, digits_sd)
-    if (!is.na(digits_sd)) {
-      bounds <- roundwork::bound_numerators(
-        sd,
-        digits_sd,
-        rounding,
-        threshold,
-        symmetric
-      )
-      if (bounds$lower > 0 || (bounds$lower == 0 && !bounds$incl_lower)) {
-        return(
-          if (is.na(n)) {
-            c("Maybe a single value" = NA)
-          } else {
-            c("SD of a single value" = FALSE)
-          }
-        )
-      }
-    }
-  }
-  c("Continuous data" = TRUE)
 }
 
 
@@ -1331,10 +1257,9 @@ sd_floor_value <- function(
 }
 
 
-# `is_decidable_n_items()` for continuous data, where a missing `n` or
-# `items_averaged` can be anything, so only one that is given can make the
-# value set undecidable. Vectorized, for `grim_total()`.
-is_decidable_continuous <- function(n, items_averaged = 1, min_n = 1) {
+# `is_decidable_n_items()` where a missing `n` or `items_averaged` can be
+# anything, so that only one that is given can make the value set undecidable:
+is_decidable_given <- function(n, items_averaged = 1, min_n = 1) {
   n[is.na(n)] <- min_n
   items_averaged[is.na(items_averaged)] <- 1
   is_decidable_n_items(n, items_averaged, min_n)

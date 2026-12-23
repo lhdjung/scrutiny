@@ -53,7 +53,8 @@
 #'
 #' 1. `all_cases`: total number of value sets.
 #' 2. `incon_cases`: number of DEBIT-inconsistent value sets.
-#' 3. `emp_incon`: proportion of DEBIT-inconsistent value sets.
+#' 3. `emp_incon`: proportion of DEBIT-inconsistent value sets among those with a
+#'    result, i.e., whose `consistency` is not `NA`.
 #' 4. `mean_x`: mean of the `x` values.
 #' 5. `mean_sd`: mean of the `sd` values.
 #' 6. `distinct_n`: number of distinct `n` values.

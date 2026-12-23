@@ -29,9 +29,8 @@
 #' - `digits_x`, `digits_sd`: the numbers of decimal places, as given.
 #' - `consistency`: GRIMMER consistency of `x`, `sd`, `n`, and `items_averaged`.
 #'   `NA` for a case that cannot be decided, such as one with a missing value.
-#' - `reason`: `"Passed all"` if consistent, or `"Continuous data"` if the
-#'   test does not apply; otherwise the test that failed, or why the case
-#'   cannot be decided.
+#' - `reason`: `"Passed all"` if consistent; otherwise the test that failed, or
+#'   why the case cannot be decided.
 #' - Any other columns from `data`.
 #'
 #' The `reason` column refers to GRIM and the GRIMMER tests of Allard (2018):
@@ -61,7 +60,8 @@
 #'
 #' 1. `all_cases`: total number of value sets.
 #' 2. `incon_cases`: number of GRIMMER-inconsistent value sets.
-#' 3. `emp_incon`: proportion of GRIMMER-inconsistent value sets.
+#' 3. `emp_incon`: proportion of GRIMMER-inconsistent value sets among those with a
+#'    result, i.e., whose `consistency` is not `NA`.
 #' 4. `fail_grim`: number of value sets that fail GRIM.
 #' 5. `fail_test1`, `fail_test3`: number of value sets that fail GRIMMER's
 #'    first or third test. Test 2 is implied by test 1, so it never fails.

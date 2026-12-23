@@ -24,8 +24,7 @@
 #'
 #' @param digits_x Integer. Number of decimal places, from 1 to 3.
 #' @param data_type String. `"integer"` if the values are whole numbers, as in
-#'   [`grim()`]. Under `"continuous"`, every cell is consistent, and under
-#'   `NA`, the inconsistent ones are `NA`.
+#'   [`grim()`]. `"continuous"` is an error.
 #' @param rounding,threshold The same as in [`grim()`].
 #'
 #' @return A tibble with one row per cell of the grid and the columns `frac`
@@ -73,13 +72,7 @@ grim_grid <- function(
   if (missing(data_type)) {
     error_data_type_missing()
   }
-  check_length(data_type, 1L)
-  if (is.factor(data_type)) {
-    error_data_type_factor()
-  }
-  if (!is.na(data_type)) {
-    data_type <- arg_match_in_export(data_type, DATA_TYPES)
-  }
+  is_integer <- check_data_type_whole(data_type)
 
   inconsistent <- grim_grid_inconsistent(digits, rounding, threshold)
 
@@ -89,13 +82,11 @@ grim_grid <- function(
   grid <- grim_grid_cells(digits)
   rows <- (inconsistent$n - 1L) * (p10 - 1L) + round(inconsistent$frac * p10)
 
-  # Continuous data can have any mean. Not knowing the type leaves open only
-  # the cells that whole numbers can't have, as in `grim()`:
-  grid$consistency <- TRUE
-  if (identical(data_type, "continuous")) {
-    return(grid)
+  # As in `grim()`, nothing is decided without the data type:
+  grid$consistency <- if (is_integer) TRUE else NA
+  if (is_integer) {
+    grid$consistency[rows] <- FALSE
   }
-  grid$consistency[rows] <- if (is.na(data_type)) NA else FALSE
   grid
 }
 

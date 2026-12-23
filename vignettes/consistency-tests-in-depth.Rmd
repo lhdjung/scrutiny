@@ -276,7 +276,7 @@ Like the generic, the method takes `data` and `...`. It returns a tibble with at
 
 2.  `incon_cases`, the number of rows in which `consistency` is `FALSE`.
 
-3.  `emp_incon`, the ratio of `incon_cases` to `all_cases`.
+3.  `emp_incon`, the proportion of `incon_cases` among the rows where `consistency` is not `NA`.
 
 Add any other descriptive statistics that suit the test, such as means of output columns. All existing methods return a single row. Summaries by group come from `audit()`'s `.by` argument, which applies the method to each group, so the method itself needs no grouping.
 

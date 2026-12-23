@@ -110,7 +110,7 @@ flying_pigs1 |>
   audit()
 ```
 
-- `all_cases`, `incon_cases`, `emp_incon`: the total number of value sets, the number of inconsistent ones, and their ratio.
+- `all_cases`, `incon_cases`, `emp_incon`: the total number of value sets, the number of inconsistent ones, and their proportion among those with a test result.
 - `fail_grim`, `fail_test1`, `fail_test3`: the number of value sets that failed GRIM or GRIMMER's first or third test.
 
 ## Interpreting results

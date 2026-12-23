@@ -43,9 +43,8 @@ keep them (\code{1.40} is \code{1.4}).}
 
 \item{items_averaged}{Integer. As in \code{\link[=grim]{grim()}}.}
 
-\item{data_type}{String. As in \code{\link[=grim]{grim()}}. No default. For \code{"continuous"}
-data, which GRIM can't find inconsistent, the result is 0, or \code{NA} where
-\code{\link[=grim]{grim()}} is \code{NA}.}
+\item{data_type}{String. As in \code{\link[=grim]{grim()}}. No default. \code{"continuous"} is an
+error.}
 
 \item{x_meaning}{String. \code{"mean"} (the default) or \code{"percentage"}, which
 adds 2 to the decimal count, as in \code{\link[=grim]{grim()}}.}
@@ -63,13 +62,11 @@ to 9 in a random value, for when these are not equally likely. See
 use \code{x_meaning = "percentage"} instead of \code{percent = TRUE}.}
 }
 \value{
-Double. For integer data, \code{grim_exp_incon()} and \code{grim_total()}
-return \code{NA} if \code{x} is missing or infinite, if \code{digits_x} is missing, or if
-\code{n} or \code{items_averaged} is missing or not a positive whole number. These
-include every case that \code{\link[=grim]{grim()}} cannot decide, and some that it can: a
-mean may pass whatever \code{n} is, but how many fail depends on it. For
-continuous data, they return 0, or \code{NA} where \code{\link[=grim]{grim()}} is \code{NA}. Under
-\code{data_type = NA}, they return \code{NA} unless the count is 0. A count above
+Double. \code{grim_exp_incon()} and \code{grim_total()} return \code{NA} if \code{x} is
+missing or infinite, if \code{digits_x} or \code{data_type} is missing, or if \code{n} or
+\code{items_averaged} is missing or not a positive whole number. These include
+every case that \code{\link[=grim]{grim()}} cannot decide, and some that it can: a mean may
+pass whatever \code{n} is, but how many fail depends on it. A count above
 2^53, which only \code{digits_x} of 14 or more with \code{x_meaning = "percentage"}
 can reach, is the nearest number a double can hold.
 }
