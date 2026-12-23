@@ -222,7 +222,7 @@ per-variable `map_seq_proto` calls via
 | `R/grim.R` | `grim_scalar()` — single-case GRIM logic using `roundwork::sum_range()` |
 | `R/grimmer.R` | `grimmer_scalar()` — Analytic-GRIMMER, whose test 1 also requires at least `sum_squares_min()`, the smallest sum of squares that whole numbers with the candidate sum can have, and for `n < 5` one that `sum_squares_attainable()` admits. For `n >= 5`, minimum and parity suffice, so the verdict is exact. Scale bounds (#60) were cut before 1.0.0 in favor of strait (#88) |
 | `R/debit.R` | `debit_scalar()` / `debit()`, plus the DEBIT input-range checks |
-| `R/grimmer-sum-squares.R` | `sd_square_term()`, `sum_squares_range_shifted()`, `sum_squares_min()`, `sum_squares_attainable()` (which sums of squares fewer than five whole numbers can have; see `special-scripts/grimmer-attainable-sums-of-squares.qmd`), and `sum_squares_attainable_all()`, all of them in a range — GRIMMER's exact sum-of-squares arithmetic. The rules for three and four numbers live in `sum_squares_attainable_all()` only, vectorized over windows; for three, `loeschian_between()` generates the numbers `x^2 + xy + y^2` rather than testing each. The rounding bounds behind all three tests come from `roundwork::bound_numerators()` and `roundwork::sum_range()` (gotcha 6) |
+| `R/grimmer-sum-squares.R` | `sd_square_term()`, `sum_squares_range_shifted()`, `sum_squares_min()`, `sum_squares_attainable()` (which sums of squares fewer than five whole numbers can have; the comments there explain the rules), and `sum_squares_attainable_all()`, all of them in a range — GRIMMER's exact sum-of-squares arithmetic. The rules for three and four numbers live in `sum_squares_attainable_all()` only, vectorized over windows; for three, `loeschian_between()` generates the numbers `x^2 + xy + y^2` rather than testing each. The rounding bounds behind all three tests come from `roundwork::bound_numerators()` and `roundwork::sum_range()` (gotcha 6) |
 | `R/grim-values.R` | `grim_values()`, `grim_closest()` — the achievable means behind a reported one; both thin wrappers over `roundwork::sum_range()`. `grim_values()` returns one tibble (`case`, `x`, `sum`), like `grimmer_values()`, stacked by `bind_cases()` from the per-set tibbles: an inconsistent value set has no rows, an undecidable one a row of `NA`. More than `VALUES_MAX` rows for one value set is an error from `check_values_size()` (`R/utils.R`), raised before they are allocated |
 | `R/debit-values.R` | `debit_values()` — every number of ones whose mean and SD would be reported as the given ones; the k range from `roundwork::sum_range()`, filtered by `binary_spread_range()`, as in `debit_scalar()`. `formula = "mean_n"` and `sd_meaning = "sd_sample_or_pop"` are errors there: no finite list, and two premises. `debit_closest()` picks the SD closest to `sd` from these, from the k whose mean rounds to `x`, or from `grim_closest()`'s k, in that order |
 | `R/grimmer-values.R` | `grimmer_values()` — every (mean, SD) pair behind a reported one, with the whole-number sum and sum of squares; takes the verdict from `grimmer_scalar()`, then enumerates through `grimmer_candidate()` and `sum_squares_attainable()`. `"sd_sample_or_pop"` is an error there: one premise per call. For `n < 5` the pairs can't be counted without finding them, so they are counted as found, against `VALUES_MAX`. `grimmer_closest()` finds the pair whose SD is closest to `sd` without listing any: per remainder modulo `n`, the sum of squares nearest the target (`closest_square_parity()`, vectorized, for `n >= 5`; `closest_square_few()` below) |
@@ -473,8 +473,7 @@ Tests live in `tests/testthat/`. The framework is `testthat >= 3.0.0`.
   `SCRUTINY_FULL_ORACLE=true`, as in the weekly
   `.github/workflows/full-oracle.yaml`
 - `test-mapper-oracle.R` re-tests every row of every mapper tier with the
-  vectorized test; a new setting or mapper belongs there too. See
-  `special-scripts/oracle-tests-assessment.md` for all the sweeps
+  vectorized test; a new setting or mapper belongs there too
 - `helper-expectations.R` — custom expectations: `expect_na()`
 - Snapshot tests use `testthat::expect_snapshot()`; regenerate with
   `testthat::snapshot_review()` when output changes intentionally.
@@ -712,7 +711,8 @@ under immediate focus.
      `digits_x`, fails on every row and must not blame row 1.
 
 13.  **`special-scripts/`** contains development aids and GRIMMER
-     debugging material. It is not part of the built package.
+     debugging material. It is not part of the built package, and git
+     ignores most of it, so don't point to its files from tracked ones.
      `special-scripts/dormant/` holds the rivets and metadata files that
      used to sit in `R/` as ~1,500 lines of fully commented-out code, ~9%
      of the package's source, walked through by every reader, grep, and

@@ -270,6 +270,9 @@ test_that("equal `digit_weights` change nothing, and neither do whole numbers", 
   # Means that are multiples of 0.05 only end in 0 or 5:
   83.29 |> grim_exp_incon(20, 2, 1, "integer", digit_weights = c(0, 1, 1, 1, 1, 0, 1, 1, 1, 1)) |> expect_equal(1)
   83.29 |> grim_exp_incon(20, 2, 1, "integer", digit_weights = c(1, 0, 0, 0, 0, 1, 0, 0, 0, 0)) |> expect_equal(0)
+  # The product of an integer `n` and `items_averaged` overflowed:
+  5.1 |> grim_exp_incon(100000L, 10, 30000L, "integer", digit_weights = rep(1, 10)) |> expect_equal(0.7) |> expect_no_warning()
+  5.1 |> grim_exp_incon(100000L, 2, 30000L, "integer", digit_weights = rep(1, 10))  |> expect_equal(0)   |> expect_no_warning()
   # Zero and `NA` stay as they are:
   5.19 |> grim_exp_incon(c(500, NA), 2, 1, "integer", digit_weights = 1:10) |> expect_equal(c(0, NA))
   5.19 |> grim_exp_incon(28, 2, 1, NA, digit_weights = 1:10)                |> expect_equal(NA_real_)

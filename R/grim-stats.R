@@ -190,10 +190,11 @@ grim_exp_incon <- function(
 
   # `grim_total()` checked and recycled these, but returned only the counts.
   # A rate of 0 or `NA` doesn't depend on the weights, and neither does a
-  # whole number, which has no decimal digits:
+  # whole number, which has no decimal digits. The product of two integers
+  # can overflow, so it is taken as a double:
   length_out <- length(exp_incon)
   n_means <-
-    rep_len(round_whole(n), length_out) *
+    rep_len(as.numeric(round_whole(n)), length_out) *
     rep_len(round_whole(items_averaged), length_out)
   digits_x <- rep_len(digits_x, length_out)
   weigh <- which(exp_incon > 0 & digits_x > 0)
