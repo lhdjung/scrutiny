@@ -28,6 +28,15 @@ Make one commit each for every medium or major change. In commit
 messages, don't use "Co-Authored-By" lines. Start every paragraph after
 the first line with "* ". Before each commit, run `air format` on root.
 
+## Before a bug review, or a change to any calculation
+
+Go through the [error checklist for forensic
+packages](https://github.com/lhdjung/design-guide/blob/main/forensic-error-checklist.md)
+([plain
+text](https://raw.githubusercontent.com/lhdjung/design-guide/main/forensic-error-checklist.md)).
+It is shared by several packages, so do not copy it here. If you fix a
+bug of a kind it does not cover, propose adding it there.
+
 ## Architecture: the three-tier mapper hierarchy
 
 Every consistency test exists at three levels, each created by a
